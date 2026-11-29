@@ -8,7 +8,15 @@ window.SUYUAN_CONFIG = {
 
   // Firebase 設定：把 Firebase 給你的 firebaseConfig 大括號整段貼過來取代 null，例如：
   //   firebase: { apiKey: "AIza...", authDomain: "xxx.firebaseapp.com", projectId: "xxx", appId: "1:123:web:abc" },
-  firebase: null,
+  firebase: firebaseConfig = {
+  apiKey: "AIzaSyCGsA5oOGTHQT6t4DCZ3crBcAtREzy8wuw",
+  authDomain: "suyuan-fef0c.firebaseapp.com",
+  projectId: "suyuan-fef0c",
+  storageBucket: "suyuan-fef0c.firebasestorage.app",
+  messagingSenderId: "360753661025",
+  appId: "1:360753661025:web:567f28528706df59e31620",
+  measurementId: "G-P9F1NLS5CP"
+},
 
   // 魚單試算表「發布到網路」的 CSV 網址
   sheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQcVR-eGq029NHQR2G8TyIgfPeN6tS1ff74rl1rYl4GZ8_DLRKDgerfLh5b-C8v4CPzE257xqtW5J4_/pub?gid=1427034734&single=true&output=csv",
@@ -22,9 +30,9 @@ window.SUYUAN_CONFIG = {
 
   // ===== 二、金額規則 =====
 
-  shipFee: 250,         // 活體宅配運費（元）；填 0 就是全面免運
-  freeShipping: 2000,   // 滿多少元宅配免運；填 0 代表沒有滿額免運
-  vipAmount: 3000,      // 累積消費滿多少元升級 VIP
+  shipFee: 200,         // 活體宅配運費（元）；填 0 就是全面免運
+  freeShipping: 5000,   // 滿多少元宅配免運；填 0 代表沒有滿額免運
+  vipAmount: 10000,      // 累積消費滿多少元升級 VIP
 
 
   // ===== 三、網站文字（空著 "" 就會用網站原本的文字）=====
@@ -44,9 +52,9 @@ window.SUYUAN_CONFIG = {
   // ===== 四、社群連結（填完整網址，https:// 開頭；沒有就空著）=====
 
   links: {
-    facebook:  "",
-    instagram: "",
-    threads:   ""
+    facebook:  "https://www.facebook.com/share/1F2W4WeuGr/?mibextid=wwXIfr",
+    instagram: "https://www.instagram.com/suyuan.aqua",
+    threads:   "https://www.threads.com/@suyuan.aqua"
   }
 
 };
