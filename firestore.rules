@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// 溯源水族的資料庫安全規則
+// 只要改一個地方：把下面的 you@gmail.com 換成你登入店家後台用的 Google 帳號 Email。
+// 有多個店家帳號就寫成 ['a@gmail.com', 'b@gmail.com']。
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['you@gmail.com'];
+    }
+
+    match /orders/{orderId} {
+      // 會員只能用自己的帳號建立新訂單，狀態一定是「待付款」
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == '待付款';
+
+      // 會員只看得到自己的訂單；店家看得到全部
+      allow read: if request.auth != null
+        && (resource.data.uid == request.auth.uid || isAdmin());
+
+      // 只有店家可以改訂單狀態；任何人都不能刪除訂單
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // 其他資料一律不開放
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

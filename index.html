@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>溯源水族工作室</title>
+<meta name="description" content="溯源水族工作室：專做底棲魚的網路水族工作室。鼠魚、異型、鰍類線上魚單，下單後用 LINE 確認魚況再出貨。">
+<link rel="icon" href="mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Jost:wght@500&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script>try{const t=localStorage.getItem('suyuan-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* VOICE soft and quiet, like a small fish studio's own shop
+   IDEA the brush-ink logo on quiet paper; everything else stays out of the fish's way
+   PICTURE the 溯源 logo on paper grey; each fish on its own soft grey tile
+   COLOUR white and paper grey, ink black for actions, seal red only for low stock and unpaid orders
+   TYPE Huninn (rounded) throughout; size and spacing set the hierarchy
+   LAYOUT light header, logo + tagline, borderless product tiles with a round add button; phone: logo, tagline, 2-column tiles */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141413);--paper:light-dark(#f5f4f0,#1c1c1a);--ink:light-dark(#1c1c1b,#ececea);--mute:light-dark(#6a6965,#a5a5a0);--line:light-dark(#e3e2dc,#30302d);--card:light-dark(#ffffff,#1a1a19);--art:light-dark(#f1f0ec,#212120);--sil:light-dark(#cfcdc6,#3c3c39);--seal:light-dark(#b23a2e,#e5806f);--btn:light-dark(#1c1c1b,#ececea);--onbtn:light-dark(#ffffff,#141413);--font:"Huninn","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark] .inv{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .inv{filter:invert(1)}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--font);font-synthesis:style;overflow-x:clip;-webkit-font-smoothing:antialiased}
+b,strong,h1,h2,h3,th{font-weight:400}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.25;letter-spacing:.03em;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,32px)}
+p{margin:0}
+img{max-width:100%}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.demo{background:var(--paper);color:var(--mute);font-size:13px;padding:7px max(5vw,16px)}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:0 30px;padding:0 max(5vw,16px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-height:64px;text-decoration:none;white-space:nowrap}
+.mark{width:30px;height:auto}
+.nav{display:flex;gap:0 26px;order:3;width:100%;overflow-x:auto}
+.nav a{position:relative;flex:none;padding:6px 0 16px;text-decoration:none;font-size:15px;color:var(--mute)}
+.nav a:hover{color:var(--ink)}
+.nav a.on{color:var(--ink)}
+.nav a.on::after{content:"";position:absolute;left:50%;bottom:7px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ink)}
+.acts{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:12px;border:1.5px solid var(--btn);background:var(--btn);color:var(--onbtn);font-size:16px;letter-spacing:.04em;text-decoration:none;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn:disabled{background:var(--paper);border-color:var(--line);color:var(--mute);cursor:not-allowed;opacity:1}
+.btn.wide{width:100%}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink);opacity:1}
+.btn.text{background:transparent;border-color:transparent;color:var(--ink);padding:0 6px}
+.btn.text:hover{opacity:.7}
+.tg{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;border-color:var(--line);background:transparent;color:var(--ink)}
+.tg:hover{border-color:var(--ink);opacity:1}
+.tg svg{width:19px;height:19px}
+.tg .sun,:root[data-theme=dark] .tg .moon{display:none}
+:root[data-theme=dark] .tg .sun{display:block}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tg .moon{display:none}:root:not([data-theme=light]) .tg .sun{display:block}}
+#cartBtn{border-radius:999px;padding:0 8px 0 18px}
+#cnt{min-width:28px;height:28px;border-radius:14px;background:var(--onbtn);color:var(--btn);font-size:13px;display:inline-grid;place-items:center;padding:0 7px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(28px,6vw,96px);background:var(--paper)}
+.logo{display:block;height:clamp(200px,26vw,300px);width:auto}
+.hero h1{font-size:clamp(28px,3.6vw,40px);line-height:1.4;letter-spacing:.05em;margin-bottom:14px}
+.hero p{font-size:17px;color:var(--mute);max-width:30em}
+.hero .row{margin-top:30px}
+.nb{display:inline-block}
+.shophead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:20px}
+.tools{display:grid;gap:14px;margin-bottom:36px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:15px}
+.chip i{font-style:normal;font-size:12px;color:var(--mute)}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.on i{color:inherit;opacity:.65}
+.tr{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+input,select,textarea{min-height:44px;font-size:16px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
+#q{flex:1 1 220px}
+.sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;white-space:nowrap;cursor:pointer}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:42px;height:24px;min-height:0;padding:0;border:0;border-radius:12px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.sw input::before{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked{background:var(--ink)}
+.sw input:checked::before{transform:translateX(18px);background:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:44px 26px}
+.card{display:flex;flex-direction:column}
+.art{position:relative;background:var(--art);border-radius:18px;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.art svg,.art>img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.card:hover .art svg,.card:hover .art>img{transform:scale(1.04)}
+.art .ph{width:22%;height:auto;object-fit:contain;opacity:.3}
+.flag{position:absolute;top:10px;left:10px;font-size:12.5px;line-height:1;padding:6px 10px;border-radius:999px;background:var(--bg);color:var(--seal)}
+.flag.out{color:var(--mute)}
+.cb{display:flex;flex-direction:column;gap:8px;padding:16px 2px 0;flex:1}
+.card h3{font-size:18px}
+.sci{font-size:13px;color:var(--mute);font-style:italic;margin-top:-6px}
+.nt{font-size:14px;color:var(--mute);line-height:1.65}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:2px}
+.tags span{font-size:11.5px;line-height:1;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.tags .hi{border-color:var(--seal);color:var(--seal)}
+.lnote{font-size:14px;color:var(--mute);margin:-12px 0 22px;max-width:40em}
+.vs{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.v{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13.5px}
+.v:hover{border-color:var(--ink)}
+.v.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.v1{font-size:13.5px;color:var(--mute);min-height:34px;display:flex;align-items:center}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px}
+.price{font-size:22px;white-space:nowrap;letter-spacing:.01em}
+.price small{font-size:13px;color:var(--mute);margin-right:2px}
+.price.q{font-size:16px;color:var(--mute)}
+.add{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--btn);color:var(--onbtn);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.add:hover{transform:scale(1.07)}
+.add svg{width:18px;height:18px}
+.add .ck,.add.ok .pl{display:none}
+.add.ok .ck{display:block}
+.ask{flex:none;font-size:15px;color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;border:0;background:none;padding:10px 0;cursor:pointer;white-space:nowrap}
+.sold{font-size:14px;color:var(--mute)}
+.empty{padding:32px 0;color:var(--mute);grid-column:1/-1}
+.info{background:var(--paper)}
+.info h2{margin-bottom:30px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:30px 44px}
+.ico{width:44px;height:44px;border-radius:50%;background:var(--bg);display:grid;place-items:center;margin-bottom:14px}
+.ico svg{width:21px;height:21px}
+.cols h3{font-size:18px;margin-bottom:6px}
+.cols p{color:var(--mute);font-size:15px}
+.back{position:fixed;inset:0;background:rgba(10,10,10,.4);z-index:30}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);z-index:31;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.16)}
+.dh{display:flex;align-items:center;justify-content:space-between;min-height:64px;padding:0 14px 0 20px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:23px}
+.x{width:42px;height:42px;border-radius:50%;border:0;background:var(--paper);font-size:22px;line-height:1;cursor:pointer}
+.dl{flex:1;overflow-y:auto;padding:4px 20px;min-height:120px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;width:max-content}
+.step button{width:40px;height:38px;border:0;background:transparent;font-size:19px;cursor:pointer}
+.step span{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
+.rm{border:0;background:none;color:var(--mute);text-decoration:underline;text-underline-offset:4px;cursor:pointer;font-size:14px;padding:10px 0}
+.df{padding:16px 20px 20px;border-top:1px solid var(--line);display:grid;gap:12px;background:var(--paper)}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font-size:15px}
+.opt:has(input:checked){border-color:var(--ink)}
+.opt input{margin-top:5px;width:18px;height:18px;min-height:0;accent-color:var(--btn)}
+.opt small{display:block;color:var(--mute);font-size:13px}
+textarea{width:100%;min-height:60px;resize:vertical}
+.sumr{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.sumr.tot{font-size:20px}
+#co{border-radius:999px;min-height:50px}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(10,10,10,.45)}
+.mbox{width:min(440px,100%);max-height:calc(100% - 32px);overflow-y:auto;background:var(--bg);border-radius:22px;padding:28px 24px 24px;position:relative}
+.mbox h3{font-size:25px;margin-bottom:6px;padding-right:48px}
+.mbox>.x{position:absolute;top:16px;right:16px}
+.f{display:grid;gap:12px;margin-top:8px}
+.f label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+.f input{color:var(--ink)}
+.tabs{display:flex;gap:4px;margin:6px 0 4px;padding:4px;background:var(--paper);border-radius:12px}
+.tabs button{flex:1;min-height:40px;border-radius:9px;border:0;background:transparent;cursor:pointer;color:var(--mute)}
+.tabs .on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:18px 0 8px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.err{color:var(--seal);font-size:14px;min-height:1.3em}
+.note{background:var(--paper);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mute);margin-top:14px}
+.oid{font-size:25px;letter-spacing:.03em}
+.steps{padding-left:1.3em;margin:14px 0;display:grid;gap:6px}
+.mgrid{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+.panel{background:var(--paper);border-radius:22px;padding:26px;display:grid;gap:10px;align-content:start}
+.panel h2{font-size:28px}
+.gate{max-width:560px}
+.tier{background:var(--bg);border-radius:16px;padding:16px;display:grid;gap:10px}
+.tl{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.orders{display:grid;align-content:start}
+.orders h2{margin-bottom:8px}
+.oc{padding:22px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.oh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.oc .oid{font-size:20px}
+.stt{font-size:13px;padding:4px 12px;border-radius:999px;white-space:nowrap;background:var(--paper);color:var(--ink)}
+.s0{background:color-mix(in srgb,var(--seal) 12%,transparent);color:var(--seal)}
+.s2{background:var(--ink);color:var(--bg)}
+.s3{color:var(--mute)}
+.oi{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}
+.oi li{display:flex;justify-content:space-between;gap:12px}
+.ot{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--line);padding-top:8px}
+.track{list-style:none;padding:0;margin:6px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:13px;color:var(--mute)}
+.track li{position:relative;padding-top:20px;text-align:center}
+.track li::before{content:"";position:absolute;top:4px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--line);z-index:1}
+.track li::after{content:"";position:absolute;top:8px;left:50%;width:100%;height:2px;background:var(--line)}
+.track li:last-child::after{display:none}
+.track li.on{color:var(--ink)}
+.track li.on::before{background:var(--ink)}
+.track li.on:has(+ li.on)::after{background:var(--ink)}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 26px}
+.sm{background:var(--paper);border-radius:16px;padding:16px 18px}
+.sm b{display:block;font-size:clamp(28px,4vw,40px);line-height:1.15}
+.sm span{font-size:14px;color:var(--mute)}
+.sm.hot b{color:var(--seal)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th.num,td.num{text-align:right}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--btn);color:var(--onbtn);padding:12px 22px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;width:max-content;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.wm{display:block;height:28px;width:auto}
+.en{font:500 9.5px/1.4 "Jost",sans-serif;letter-spacing:.3em;color:var(--mute);padding-left:12px;border-left:1px solid var(--line)}
+.kick{font:500 11.5px/1.2 "Jost",sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.sh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 16px;margin-bottom:26px}
+.more{font-size:15px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;white-space:nowrap;padding:10px 0}
+.alt{background:var(--paper)}
+.arrows{display:flex;gap:8px}
+.ar{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.ar:hover{border-color:var(--ink)}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,250px);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:thin}
+.strip>.card{scroll-snap-align:start}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{position:relative;display:block;aspect-ratio:1/1;padding:0;border:0;border-radius:20px;overflow:hidden;background:var(--bg);color:var(--ink);text-align:left;cursor:pointer}
+.tile .ta{position:absolute;left:6%;right:6%;top:8%;height:62%;display:grid;place-items:center}
+.tile .ta svg,.tile .ta img{width:100%;height:100%;object-fit:contain;transition:transform .5s ease}
+.tile:hover .ta svg,.tile:hover .ta img{transform:translateX(-4px) scale(1.03)}
+.tile .tt{position:absolute;left:18px;right:18px;bottom:16px;display:grid;gap:2px}
+.tile b{font-size:21px;letter-spacing:.04em}
+.tile .tt span{font:500 11px/1.3 "Jost",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+.tile i{position:absolute;top:14px;right:16px;font-style:normal;font-size:13px;color:var(--mute)}
+.list{border-top:1px solid var(--line)}
+.rowi{display:grid;grid-template-columns:92px minmax(0,1fr) auto;grid-template-areas:"th ri rp";gap:6px 22px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.th{grid-area:th;position:relative;aspect-ratio:5/4;border-radius:14px;overflow:hidden;background:var(--art);display:grid;place-items:center}
+.th svg,.th>img{width:100%;height:100%;object-fit:cover}
+.th .ph{width:40%;height:auto;opacity:.3}
+.th .flag{top:6px;left:6px;font-size:11px;padding:4px 7px}
+.ri{grid-area:ri;display:grid;gap:3px;align-content:center}
+.ri h3{font-size:17px}
+.ri .sci{margin-top:0}
+.ri .nt{font-size:13.5px;max-width:40em}
+.ri .vs{margin-top:6px;padding-top:0}
+.rp{grid-area:rp;display:flex;align-items:center;justify-content:flex-end;gap:18px}
+.rp .price{min-width:4.6em;text-align:right}
+.how{border-top:1px solid var(--line)}
+.how .ico{background:var(--paper)}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.st{position:relative}
+.st::after{content:"";position:absolute;top:22px;left:60px;right:-12px;height:1px;background:var(--line)}
+.st:last-child::after{display:none}
+.st .kick{margin:0 0 6px}
+.st h3{font-size:18px;margin-bottom:6px}
+.st p{font-size:14.5px;color:var(--mute)}
+.foot{display:flex;flex-wrap:wrap;gap:30px 28px;background:var(--paper);border-top:1px solid var(--line)}
+.foot>div{flex:1 1 140px}
+.foot>.fbrand{flex:2 1 260px}
+.foot>.copy{flex:1 1 100%}
+.fbrand{display:grid;gap:14px;align-content:start}
+.fbrand .wm{height:34px}
+.foot h4{margin:0 0 14px;font:500 11px/1.2 "Jost",sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px}
+.foot ul a{text-decoration:none}
+.foot ul a:hover{text-decoration:underline;text-underline-offset:4px}
+.copy{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.copy .en2{font:500 10.5px/1 "Jost",sans-serif;letter-spacing:.28em;margin-left:6px}
+@media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.steps4{grid-template-columns:repeat(2,minmax(0,1fr))}.st:nth-child(2)::after{display:none}.foot>.fbrand{flex-basis:100%}}
+@media(max-width:600px){.wm{height:24px}.en{font-size:8.5px;padding-left:9px;letter-spacing:.26em}.hero .kick{font-size:10.5px;letter-spacing:.16em}.arrows{display:none}.strip{grid-auto-columns:62vw;gap:14px}.tiles{gap:12px}.tile{border-radius:16px}.tile b{font-size:18px}.tile .tt{left:14px;bottom:12px}.tile i{top:10px;right:12px;font-size:12px}.rowi{grid-template-columns:76px minmax(0,1fr);grid-template-areas:"th ri" "th rp";gap:4px 14px;align-items:start;padding:14px 0}.rp{justify-content:space-between;gap:10px}.rp .price{text-align:left;min-width:0}.ri .nt{font-size:12.5px}.steps4{grid-template-columns:minmax(0,1fr);gap:26px}.st{padding-left:62px}.st .ico{position:absolute;left:0;top:0}.st::after,.st:nth-child(2)::after{display:block;top:52px;bottom:-22px;left:22px;right:auto;width:1px;height:auto}.st:last-child::after{display:none}.foot>div{flex-basis:40%}}
+@media(prefers-reduced-motion:reduce){.tile .ta svg,.tile .ta img{transition:none}.toast,.art svg,.art>img,.add,.sw input,.sw input::before{transition:none}.card:hover .art svg,.card:hover .art>img{transform:none}}
+@media(min-width:860px){html{scroll-padding-top:80px}.nav{order:0;width:auto;flex:1}.nav a{padding:20px 0}.nav a.on::after{bottom:10px}.mgrid{grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start}.prof{position:sticky;top:96px}}
+@media(max-width:600px){.top{column-gap:10px}.brand{min-height:58px;gap:9px}#who{display:none}.hero{grid-template-columns:minmax(0,1fr);gap:22px}.logo{height:190px;justify-self:center}.hero h1{font-size:26px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 14px}.art{border-radius:14px}.flag{top:8px;left:8px;font-size:12px;padding:5px 8px}.cb{padding-top:12px;gap:6px}.card h3{font-size:16.5px}.sci{font-size:12px;margin-top:-4px}.nt{font-size:13px}.v{padding:0 10px;font-size:13px}.price{font-size:19px}.price small{font-size:12px}.add{width:40px;height:40px}.ask{font-size:14px}.cols{gap:26px}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:16px;border:0;padding:4px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left;flex:none}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Demo：魚單、價格和店家規則都是範例。登入和訂單只存在你這台裝置，正式上線後會改用 Firebase 會員系統。</div>
+<header class="top">
+  <a class="brand" href="#shop" aria-label="溯源水族 Suyuan Aquatics 首頁"><img class="wm inv" src="brand.png" alt="溯源" width="63" height="28"><span class="en" aria-hidden="true">SUYUAN<br>AQUATICS</span></a>
+  <nav class="nav" aria-label="主選單"><a href="#fish">魚單</a><a href="#how">訂購流程</a><a href="#info">運送與付款</a><a href="#member">會員中心</a><a href="#admin" id="adminLink">店家後台</a></nav>
+  <div class="acts"><button class="btn tg" id="theme" aria-label="切換深色或淺色模式" title="切換深色或淺色模式"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button><button class="btn text" id="who">登入</button><button class="btn" id="cartBtn" aria-label="購物車">購物車 <span id="cnt">0</span></button></div>
+</header>
+<main>
+  <section id="v-shop">
+    <div class="hero band">
+      <img class="logo inv" src="logo.png" alt="溯源 Suyuan Aquatics" width="454" height="560">
+      <div>
+        <p class="kick" data-k="heroKicker">Gobies, Hillstream Loaches &amp; More</p>
+        <h1 data-k="heroTitle"><span class="nb">專做底棲魚的</span><span class="nb">網路水族工作室</span></h1>
+        <p data-k="heroText">只販售檢疫一個月以上的活體，確認健康穩定才出貨。還沒檢疫完成的魚可以先預訂。</p>
+        <div class="row"><a class="btn" href="#new" id="heroGo">看看本週新到</a><button class="btn text" id="heroJoin">加入會員 →</button></div>
+      </div>
+    </div>
+    <section class="band" id="new" hidden>
+      <div class="sh"><div><p class="kick" id="newK">New Arrivals</p><h2 id="newH">本週新到</h2></div><div class="arrows"><button class="ar" data-dir="-1" aria-label="往左看">‹</button><button class="ar" data-dir="1" aria-label="往右看">›</button></div></div>
+      <div class="strip" id="newStrip" tabindex="0" aria-label="本週新到，可以左右滑動"></div>
+    </section>
+    <section class="band alt" id="cats-sec">
+      <div class="sh"><div><p class="kick">Categories</p><h2>依種類挑選</h2></div><a class="more" href="#fish">完整魚單 →</a></div>
+      <div class="tiles" id="tiles"></div>
+    </section>
+    <section class="band" id="fish">
+      <div class="sh"><div><p class="kick">Full Stock List</p><h2>完整魚單</h2></div><p class="mute small" id="upd"></p></div>
+      <p class="lnote" data-k="listNote">未特別標註的都是野生魚。魚單上沒有的常見魚種大多也有貨，歡迎私訊詢問預訂。</p>
+      <div class="tools">
+        <div class="chips" id="cats" role="group" aria-label="分類"></div>
+        <div class="tr">
+          <input id="q" type="search" placeholder="搜尋魚名或學名" aria-label="搜尋">
+          <select id="sort" aria-label="排序"><option value="d">預設排序</option><option value="a">價格低到高</option><option value="b">價格高到低</option></select>
+          <label class="sw"><input type="checkbox" id="instock" role="switch">只看有貨</label>
+        </div>
+      </div>
+      <div class="list" id="grid"><p class="empty">魚單載入中…</p></div>
+    </section>
+    <section class="band how" id="how">
+      <div class="sh"><div><p class="kick">How to Order</p><h2>訂購流程</h2></div></div>
+      <div class="steps4">
+        <div class="st"><div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></div><p class="kick">Pick</p><h3>挑選魚隻</h3><p>在魚單選好尺寸，加入購物車。私訊報價的魚直接用 LINE 問。</p></div>
+        <div class="st"><div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h8l3 3v14h-11z"/><path d="M9 11.5l2 2 4-4"/></svg></div><p class="kick">Order</p><h3>送出訂單</h3><p>登入會員後送出，會拿到一組訂單編號，之後在會員中心看得到進度。</p></div>
+        <div class="st"><div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5V16h-1a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8.5 10.5h7"/></svg></div><p class="kick">Confirm</p><h3>LINE 確認</h3><p>把訂單傳到 LINE 官方帳號，我們確認魚況、天氣和出貨日。</p></div>
+        <div class="st"><div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h11v9.5H3z"/><path d="M14 9.5h4l3 3.2V16h-7"/><circle cx="7" cy="17.6" r="1.9"/><circle cx="17.2" cy="17.6" r="1.9"/></svg></div><p class="kick">Pay &amp; Ship</p><h3>匯款出貨</h3><p>匯款備註填訂單編號，收到款項後安排宅配或約自取。</p></div>
+      </div>
+    </section>
+    <section class="band info" id="info">
+      <div class="sh"><div><p class="kick">Shipping &amp; Care</p><h2>運送與付款</h2></div></div>
+      <div class="cols">
+        <div><div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h11v9.5H3z"/><path d="M14 9.5h4l3 3.2V16h-7"/><circle cx="7" cy="17.6" r="1.9"/><circle cx="17.2" cy="17.6" r="1.9"/></svg></div><h3>運送方式</h3><p data-k="shipText">每隻魚都經過一個月以上的檢疫、補充營養和馴餌才出貨，恕不接受催出貨。出貨前會用 LINE 確認天氣和到貨時間，活魚用宅配寄送，也可以約時間自取。</p></div>
+        <div><div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5V16h-1a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8.5 10.5h7"/></svg></div><h3>付款方式</h3><p data-k="payText">下單後加入 LINE 官方帳號並傳訂單編號。我們確認魚況和出貨日後你再匯款，匯款備註請填訂單編號。</p></div>
+        <div><div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a2.2 2.2 0 0 0-2.2 2.2v8.6a3.8 3.8 0 1 0 4.4 0V5.7A2.2 2.2 0 0 0 12 3.5z"/><path d="M12 10v6.5"/></svg></div><h3>到貨須知</h3><p data-k="arriveText">收到後先連袋放進缸裡過溫約 30 分鐘，再慢慢過水。在本店買的魚，之後的飼養問題都可以問我們；第一次養的品種，也歡迎先問飼養要點。</p></div>
+      </div>
+    </section>
+  </section>
+  <section id="v-member" class="band" hidden></section>
+  <section id="v-admin" class="band" hidden></section>
+</main>
+<footer class="foot band">
+  <div class="fbrand"><img class="wm inv" src="brand.png" alt="溯源" width="76" height="34"><p class="mute small"><span data-k="footText">專做底棲魚的網路水族工作室</span><br><span id="followHint">在 Facebook、Instagram、Threads 搜尋「溯源水族工作室」</span></p></div>
+  <div><h4>Shop</h4><ul><li><a href="#new" id="footNew">本週新到</a></li><li><a href="#fish">完整魚單</a></li><li><a href="#cats-sec">依種類挑選</a></li></ul></div>
+  <div><h4>Help</h4><ul><li><a href="#how">訂購流程</a></li><li><a href="#info">運送方式</a></li><li><a href="#info">付款方式</a></li><li><a href="#info">到貨須知</a></li></ul></div>
+  <div><h4>Member</h4><ul><li><a href="#member">會員中心</a></li><li><a href="#member">訂單進度</a></li></ul></div>
+  <div id="follow" hidden><h4>Follow</h4><ul id="followList"></ul></div>
+  <div class="copy"><span>© 2026 溯源水族工作室<span class="en2">SUYUAN AQUATICS</span></span><span id="resetWrap" hidden><button class="rm" data-act="reset">重置 Demo 資料</button></span></div>
+</footer>
+<div id="back" class="back" hidden></div>
+<aside id="cart" class="drawer" aria-label="購物車" hidden>
+  <div class="dh"><h2>購物車</h2><button class="x" id="cartX" aria-label="關閉購物車">×</button></div>
+  <div class="dl" id="cl"></div>
+  <div class="df">
+    <div role="radiogroup" aria-label="運送方式" style="display:grid;gap:8px">
+      <label class="opt"><input type="radio" name="ship" value="home" checked><span>活體宅配<small>出貨前用 LINE 確認天氣和到貨時間</small></span></label>
+      <label class="opt"><input type="radio" name="ship" value="pick"><span>工作室自取<small>免運費，約好時間再過來</small></span></label>
+    </div>
+    <textarea id="note" placeholder="備註（例如希望的到貨日）" aria-label="備註"></textarea>
+    <div id="ct"></div>
+    <button class="btn wide" id="co">送出訂單</button>
+  </div>
+</aside>
+<div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" role="status"></div>
+<script type="module">
+/* ===== 設定（在 config.js 修改，不用改這裡） ===== */
+const CFG=Object.assign({firebase:null,sheetCsv:'',lineId:'',admins:[]},window.SUYUAN_CONFIG||{});
+const LIVE=!!(CFG.firebase&&CFG.firebase.apiKey);
+const LINE=(CFG.lineId||'').trim().replace(/[^@\w.\-]/g,'').replace(/^(?!@)(?=.)/,'@');
+const num=(v,d)=>{const n=Number(v);return v!==undefined&&v!==null&&v!==''&&Number.isFinite(n)&&n>=0?n:d};
+const VIP=num(CFG.vipAmount,3000),FEE=num(CFG.shipFee,250),FREE=num(CFG.freeShipping,2000),STATUS=['待付款','已付款','已出貨','已完成'];
+const INAPP=/Line\/|FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent);
+
+const $=s=>document.querySelector(s);
+const fmt=n=>Number(n).toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
+const R=n=>{let s=n%2147483646+1;return()=>(s=s*16807%2147483647)/2147483647};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800)}
+const lineMsg=t=>LINE?`https://line.me/R/oaMessage/${LINE}/?${encodeURIComponent(t)}`:'';
+const lineAdd=()=>LINE?`https://line.me/R/ti/p/${LINE}`:'';
+
+/* ===== 魚單（沒有設定試算表時使用；價格和庫存是暫時放的） ===== */
+const SAMPLE=[
+{id:"G01",n:"周氏吻蝦虎",sci:"",c:"蝦虎",note:"",u:"隻",tag:"",v:[{s:"",p:280,q:5}]},
+{id:"G02",n:"龍吻蝦虎",sci:"",c:"蝦虎",note:"",u:"隻",tag:"珍稀",v:[{s:"",p:1200,q:5}]},
+{id:"G03",n:"金喉迷宮吻蝦虎",sci:"",c:"蝦虎",note:"",u:"隻",tag:"珍稀",v:[{s:"",p:1500,q:5}]},
+{id:"G04",n:"菲律賓黑紫枝椏蝦虎",sci:"",c:"蝦虎",note:"公母分開販售。",u:"隻",tag:"",v:[{s:"公",p:650,q:5},{s:"母",p:550,q:5}]},
+{id:"G05",n:"黑金枝椏蝦虎",sci:"",c:"蝦虎",note:"",u:"隻",tag:"",v:[{s:"",p:600,q:5}]},
+{id:"G06",n:"黑黃帛琉枝椏蝦虎",sci:"",c:"蝦虎",note:"",u:"隻",tag:"",v:[{s:"",p:650,q:5}]},
+{id:"G07",n:"安達曼韌蝦虎",sci:"",c:"蝦虎",note:"",u:"隻",tag:"珍稀",v:[{s:"",p:1800,q:5}]},
+{id:"G08",n:"美麗韌蝦虎",sci:"",c:"蝦虎",note:"",u:"隻",tag:"",v:[{s:"大",p:480,q:5}]},
+{id:"G09",n:"多幅韌蝦虎",sci:"",c:"蝦虎",note:"極致發色。",u:"隻",tag:"",v:[{s:"大",p:520,q:5}]},
+{id:"G10",n:"閃電紅腰蝦虎",sci:"",c:"蝦虎",note:"",u:"隻",tag:"少見",v:[{s:"",p:750,q:5}]},
+{id:"G11",n:"西瓜天使",sci:"",c:"蝦虎",note:"超大尺寸。",u:"隻",tag:"",v:[{s:"8～9cm",p:450,q:5}]},
+{id:"H01",n:"沈氏間爬岩鰍",sci:"",c:"吸鰍",note:"表現極優。",u:"隻",tag:"少見",v:[{s:"",p:380,q:5}]},
+{id:"H02",n:"原吸鰍 sp.",sci:"",c:"吸鰍",note:"",u:"隻",tag:"少見",v:[{s:"7～8cm",p:550,q:5}]},
+{id:"H03",n:"沙巴綠魔吸鰍",sci:"",c:"吸鰍",note:"大尺寸。",u:"隻",tag:"",v:[{s:"7～9cm",p:420,q:5}]},
+{id:"H04",n:"緋紅豹吸鰍",sci:"",c:"吸鰍",note:"極粉表現。",u:"隻",tag:"",v:[{s:"5～6cm",p:380,q:5}]},
+{id:"H05",n:"迷宮幻尾吸鰍",sci:"",c:"吸鰍",note:"",u:"隻",tag:"珍稀",v:[{s:"7cm（大）",p:1600,q:5},{s:"5cm（小）",p:1200,q:5}]},
+{id:"H06",n:"貴州爬岩鰍",sci:"",c:"吸鰍",note:"",u:"隻",tag:"",v:[{s:"",p:220,q:5}]},
+{id:"C01",n:"葛伊鼠",sci:"Corydoras gossei",c:"鼠魚",note:"已出紋。",u:"隻",tag:"",k:'cory',t:'gossei',v:[{s:"",p:350,q:5}]},
+{id:"T01",n:"彩虹魔鬼燈",sci:"",c:"燈魚",note:"自繁 WF2。",u:"隻",tag:"",v:[{s:"3～3.5cm",p:150,q:5}]},
+{id:"P01",n:"CB 熊貓異形 L046",sci:"Hypancistrus zebra",c:"異形",note:"CB 人工繁殖個體。",u:"隻",tag:"",k:'pleco',t:'zebra',v:[{s:"3.5cm",p:2800,q:5}]},
+{id:"O01",n:"金斑齒鱵",sci:"",c:"其他",note:"",u:"隻",tag:"少見",v:[{s:"",p:450,q:5}]},
+{id:"O02",n:"庫氏齒鱵",sci:"",c:"其他",note:"",u:"隻",tag:"少見",v:[{s:"",p:450,q:5}]},
+{id:"O03",n:"奧氏平鰭鰍",sci:"",c:"其他",note:"",u:"隻",tag:"",v:[{s:"",p:320,q:5}]},
+{id:"O04",n:"建德小鰾鮈",sci:"",c:"其他",note:"",u:"隻",tag:"少見",v:[{s:"",p:280,q:5}]},
+{id:"O05",n:"新幾內亞淡水比目魚",sci:"",c:"其他",note:"",u:"隻",tag:"",v:[{s:"",p:650,q:5}]},
+{id:"O06",n:"火山鰟鮍",sci:"",c:"其他",note:"野生個體。",u:"隻",tag:"珍稀",v:[{s:"",p:1500,q:5}]},
+{id:"O07",n:"黑線花鰍",sci:"",c:"其他",note:"",u:"隻",tag:"少見",v:[{s:"",p:260,q:5}]},
+{id:"F01",n:"高夠力 Crest 鼠魚飼料",sci:"",c:"飼料營養品",note:"飼料、營養品合購有優惠。",u:"包",tag:"",v:[{s:"",p:280,q:20}]},
+{id:"F02",n:"高夠力異形飼料",sci:"",c:"飼料營養品",note:"大顆粒。飼料、營養品合購有優惠。",u:"包",tag:"",v:[{s:"",p:300,q:20}]},
+{id:"F03",n:"健魚元 綜合維生素",sci:"",c:"飼料營養品",note:"飼料、營養品合購有優惠。",u:"瓶",tag:"",v:[{s:"",p:350,q:20}]},
+{id:"F04",n:"益魚元 益生菌",sci:"",c:"飼料營養品",note:"飼料、營養品合購有優惠。",u:"瓶",tag:"",v:[{s:"",p:350,q:20}]},
+{id:"F05",n:"漾魚元 揚色螺旋藻",sci:"",c:"飼料營養品",note:"飼料、營養品合購有優惠。",u:"瓶",tag:"",v:[{s:"",p:350,q:20}]},
+{id:"S01",n:"萬用原生混沙",sci:"",c:"底沙",note:"新手適用。500g 起售。",u:"份",tag:"",v:[{s:"500g",p:120,q:30}]},
+{id:"S02",n:"怒江溪流沙",sci:"",c:"底沙",note:"大顆粒。500g 起售。",u:"份",tag:"",v:[{s:"500g",p:120,q:30}]},
+{id:"S03",n:"湄公河紅沙",sci:"",c:"底沙",note:"大顆粒。500g 起售。",u:"份",tag:"",v:[{s:"500g",p:130,q:30}]},
+{id:"S04",n:"雲水白沙",sci:"",c:"底沙",note:"細沙。500g 起售。",u:"份",tag:"",v:[{s:"500g",p:120,q:30}]},
+{id:"S05",n:"暮雪河沙",sci:"",c:"底沙",note:"中顆粒，偏白。500g 起售。",u:"份",tag:"",v:[{s:"500g",p:120,q:30}]},
+{id:"S06",n:"托莫河黃沙",sci:"",c:"底沙",note:"細沙，黑水適用。500g 起售。",u:"份",tag:"",v:[{s:"500g",p:130,q:30}]},
+{id:"S07",n:"谷源象牙沙",sci:"",c:"底沙",note:"底棲魚繁殖用混沙。500g 起售。",u:"份",tag:"",v:[{s:"500g",p:150,q:30}]}
+];
+
+/* ===== 範例魚的插圖（正式上線後會用你在試算表填的照片） ===== */
+const K={
+cory:{b:'M40,68 C40,48 62,38 92,38 C122,38 142,46 158,60 C142,76 118,86 88,86 C60,86 40,82 40,68Z',t:'M152,60 L182,42 Q175,61 182,80Z',d:'M84,41 Q94,12 110,14 Q109,30 118,42Z',p:'M70,78 Q58,98 80,97 Q87,87 84,78Z',e:[58,57,5],bar:'M44,76 L34,86 M48,78 L44,90',lat:'M60,63 Q105,58 150,60',y:[36,88]},
+pleco:{b:'M28,74 C30,58 50,50 74,48 C110,46 142,54 162,64 C142,76 108,84 70,84 C46,84 28,82 28,74Z',t:'M156,64 L186,48 Q179,66 186,84Z',d:'M68,51 Q76,20 98,18 Q124,20 128,54Z',p:'M52,80 Q36,102 70,99 Q75,89 70,80Z',e:[46,61,4],bar:'',lat:'M50,68 Q105,62 156,64',y:[46,86]},
+loach:{b:'M28,66 C34,52 60,44 92,44 C126,44 148,52 162,62 C148,74 124,82 92,82 C60,82 34,78 28,66Z',t:'M156,62 L186,42 Q176,62 186,82Z',d:'M88,46 Q98,28 116,30 Q114,40 120,46Z',p:'M64,76 Q56,92 74,92 Q80,84 78,76Z',e:[50,59,4.5],bar:'M30,68 L20,74 M32,70 L24,80',lat:'',y:[42,84]},
+eel:{b:'M20,66 C24,57 40,56 60,58 C100,61 140,59 170,58 C178,60 178,67 170,69 C140,70 100,73 60,73 C40,73 24,73 20,66Z',t:'M168,58 L184,56 L184,70 L168,69Z',d:'M120,60 Q130,52 140,59Z',p:'M44,70 Q40,80 50,79Z',e:[30,63,2.6],bar:'M20,67 L13,71',lat:'',y:[55,74]}
+};
+const dots=(r,n,c,rad,x0=40,x1=158,y0=38,y1=88)=>Array.from({length:n},()=>`<circle cx="${(x0+r()*(x1-x0)).toFixed(1)}" cy="${(y0+r()*(y1-y0)).toFixed(1)}" r="${rad}" fill="${c}"/>`).join('');
+const PT={
+panda:r=>({base:'#efe1d8',fin:'rgba(225,215,205,.9)',dor:'#1b1b1b',o:'<ellipse cx="58" cy="55" rx="13" ry="16" fill="#1b1b1b"/><ellipse cx="149" cy="60" rx="8" ry="12" fill="#1b1b1b"/>',eyeW:'#8d8d8d'}),
+sterbai:r=>({base:'#3b3934',fin:'rgba(190,184,170,.85)',pec:'#e4892f',dor:'#34322d',o:dots(r,46,'#f1e9d6',1.9)+dots(r,10,'#f1e9d6',1.2,40,80,44,80)}),
+albino:r=>({base:'#f0d2c2',fin:'rgba(232,208,195,.9)',o:'<path d="M40,74 Q90,92 158,64 L160,100 L40,100Z" fill="#f8e4d9"/>',eye:'#c3243a',eyeW:'#f6c9c9'}),
+adolfoi:r=>({base:'#ece4d6',fin:'rgba(220,212,198,.9)',dor:'#1d1d1b',o:'<path d="M66,36 Q112,32 160,58 L158,66 Q110,48 70,50Z" fill="#1d1d1b"/><circle cx="50" cy="47" r="8" fill="#e9772a"/>'}),
+cw010:r=>({base:'#262521',fin:'rgba(70,66,56,.9)',dor:'#2c2b26',o:'<path d="M46,58 Q100,51 158,57 L158,64 Q100,60 46,66Z" fill="#d9ad45"/><path d="M40,76 Q90,90 158,68 L160,100 L40,100Z" fill="#4a463c"/>'}),
+oto:r=>({base:'#b09c74',fin:'rgba(176,158,120,.8)',o:'<path d="M26,63 Q100,57 162,60 L162,66 Q100,65 26,69Z" fill="#3a3022"/><path d="M26,72 Q90,84 162,66 L170,92 L26,92Z" fill="#ebe1c9"/>'}),
+ancistrus:r=>({base:'#3a3d39',fin:'rgba(58,61,57,.92)',o:dots(r,38,'#e6e3d6',1.6,30,160,50,84),out:'<path d="M30,70 l-7,-3 M31,66 l-6,-6 M35,61 l-3,-8 M40,58 l0,-8" stroke="#a9a493" stroke-width="1.8" stroke-linecap="round"/>'}),
+zebra:r=>({base:'#f1f0ea',fin:'rgba(225,223,215,.95)',dor:'#232323',tail:'#232323',o:[44,70,96,122,148].map(x=>`<path d="M${x},44 q-10,20 0,44 l9,0 q-10,-24 0,-44Z" fill="#161616"/>`).join('')+'<path d="M28,70 Q100,64 160,66 L160,72 Q100,70 28,76Z" fill="#161616"/>'}),
+clown:r=>({base:'#e98a35',fin:'#c9463a',dor:'#181512',o:[54,98,142].map(x=>`<path d="M${x-9},36 L${x+9},36 L${x+3},94 L${x-15},94Z" fill="#181512"/>`).join('')}),
+gossei:r=>({base:'#a3a7a6',fin:'#e07a30',dor:'#e07a30',tail:'rgba(200,196,188,.9)',o:'<ellipse cx="46" cy="64" rx="10" ry="9" fill="#e07a30" opacity=".8"/><path d="M40,74 Q90,92 158,64 L160,100 L40,100Z" fill="#d9d8d2"/>'}),
+kuhli:r=>({base:'#e9be82',fin:'rgba(233,190,130,.85)',o:Array.from({length:10},(_,i)=>`<rect x="${34+i*14}" y="52" width="7" height="13" rx="3" fill="#2e2118"/>`).join('')})
+};
+function fish(k,t,u,r){
+  const s=K[k],c=PT[t](r),e=s.e;
+  return `<defs><clipPath id="b${u}"><path d="${s.b}"/></clipPath><linearGradient id="g${u}" gradientUnits="userSpaceOnUse" x1="0" y1="${s.y[0]}" x2="0" y2="${s.y[1]}"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>`
+  +`<ellipse cx="102" cy="${k==='eel'?77:101}" rx="${k==='eel'?72:58}" ry="4" fill="#000" opacity=".1"/>`
+  +`<path d="${s.t}" fill="${c.tail||c.fin}"/><path d="${s.d}" fill="${c.dor||c.fin}"/><path d="${s.b}" fill="${c.base}"/><g clip-path="url(#b${u})">${c.o||''}<rect width="200" height="120" fill="url(#g${u})"/></g>`
+  +(s.lat?`<path d="${s.lat}" stroke="#000" stroke-opacity=".15" stroke-width="1.4" fill="none"/>`:'')
+  +`<path d="${s.p}" fill="${c.pec||c.fin}"/>`
+  +(s.bar?`<path d="${s.bar}" stroke="#b8ab94" stroke-width="1.6" stroke-linecap="round" fill="none"/>`:'')+(c.out||'')
+  +`<circle cx="${e[0]}" cy="${e[1]}" r="${e[2]}" fill="${c.eyeW||'#f4efe4'}"/><circle cx="${e[0]-.8}" cy="${e[1]}" r="${(e[2]*.58).toFixed(2)}" fill="${c.eye||'#111'}"/><circle cx="${e[0]-1.8}" cy="${e[1]-1.5}" r="${(e[2]*.22).toFixed(2)}" fill="#fff"/>`;
+}
+const ITEM={
+tin:'<ellipse cx="100" cy="101" rx="38" ry="4" fill="#000" opacity=".1"/><rect x="74" y="30" width="52" height="70" rx="8" fill="#3a3a38"/><rect x="70" y="24" width="60" height="12" rx="4" fill="#1c1c1b"/><rect x="74" y="50" width="52" height="28" fill="#f5f5f2"/><circle cx="86" cy="64" r="4.5" fill="#8a6a3e"/><circle cx="100" cy="64" r="4.5" fill="#8a6a3e"/><circle cx="114" cy="64" r="4.5" fill="#8a6a3e"/><rect x="78" y="32" width="6" height="64" rx="3" fill="#fff" opacity=".15"/>',
+bag:'<ellipse cx="100" cy="102" rx="46" ry="4" fill="#000" opacity=".1"/><path d="M62,36 Q100,28 138,36 L144,100 Q100,106 56,100Z" fill="#d6c7a2"/><path d="M62,36 Q100,28 138,36 L138,44 Q100,37 62,44Z" fill="#b3a27a"/><rect x="74" y="56" width="52" height="26" rx="3" fill="#1c1c1b"/><path d="M80,72 Q100,62 120,72" stroke="#fff" stroke-width="2.5" fill="none"/>'
+};
+const okImg=u=>/^(https?:\/\/|[\w\-./]+$)/i.test(u||'')&&!/^javascript:/i.test(u);
+const EN={'蝦虎':'Gobies','吸鰍':'Hillstream Loaches','鼠魚':'Corydoras','燈魚':'Tetras','異形':'Plecos','異型':'Plecos','鰍類':'Loaches','其他':'Others','飼料營養品':'Food & Supplements','底沙':'Substrate','用品':'Supplies','水草':'Plants','器材':'Equipment','飼料':'Food'};
+/* 沒有照片時，依分類畫一個灰色剪影 */
+function sil(p,vb){
+  const c=p.c||'',k=/蝦虎/.test(c)?'goby':/吸鰍|爬岩/.test(c)?'pleco':/鼠/.test(c)?'cory':/燈/.test(c)?'tetra':/異/.test(c)?'pleco':/飼料|營養/.test(c)?'tin':/沙|砂/.test(c)?'bag':'loach';
+  if(k==='tin'||k==='bag')return `<svg viewBox="${vb}" aria-hidden="true">${ITEM[k]}</svg>`;
+  const s=K[k==='goby'?'loach':k==='tetra'?'cory':k],e=s.e,ex=k==='goby'?'<path d="M118,48 Q128,34 144,40 Q142,48 146,54Z"/>':k==='tetra'?'<path d="M136,50 Q142,44 146,52Z"/>':'';
+  return `<svg viewBox="${vb}" aria-hidden="true"><ellipse cx="102" cy="101" rx="58" ry="4" fill="#000" opacity=".08"/><g style="fill:var(--sil)"><path d="${s.t}"/><path d="${s.d}"/>${ex}<path d="${s.b}"/><path d="${s.p}"/></g><circle cx="${e[0]}" cy="${e[1]}" r="${e[2]*.55}" style="fill:var(--art)"/></svg>`;
+}
+function art(p,u,pre='c'){
+  const vb=pre==='l'?'20 6 168 108':'0 0 200 120';
+  if(p.img&&okImg(p.img))return `<img src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy">`;
+  if(p.item&&ITEM[p.item])return `<svg viewBox="${vb}" aria-hidden="true">${ITEM[p.item]}</svg>`;
+  if(p.k&&K[p.k]&&PT[p.t]){const f=fish(p.k,p.t,pre+u,R(u*97+13));return `<svg viewBox="${vb}" aria-hidden="true">${p.k==='eel'?`<g transform="translate(0,22)">${f}</g>`:f}</svg>`}
+  return sil(p,vb);
+}
+
+/* ===== 讀取 Google 試算表魚單（CSV） ===== */
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
+function fromCsv(t){
+  const rows=parseCSV(t).filter(r=>r.some(c=>c.trim()));if(!rows.length)return[];
+  const H=rows.shift().map(h=>h.trim()),ix=n=>H.indexOf(n);
+  const col={id:ix('編號'),c:ix('分類'),n:ix('名稱'),sci:ix('學名'),note:ix('說明'),s:ix('規格'),p:ix('價格'),q:ix('庫存'),u:ix('單位'),img:ix('照片'),tag:ix('標籤')};
+  if(col.n<0)throw new Error('試算表找不到「名稱」欄');
+  const M=new Map();
+  rows.forEach(r=>{const g=k=>col[k]>=0?(r[col[k]]||'').trim():'';const id=g('id')||g('n');if(!id)return;
+    let p=M.get(id);if(!p){p={id,n:g('n')||id,c:g('c')||'其他',sci:g('sci'),note:g('note'),u:g('u')||'隻',img:g('img'),tag:g('tag'),v:[]};M.set(id,p)}
+    const pr=g('p').replace(/[^\d.]/g,'');p.v.push({s:g('s'),p:pr?Number(pr):null,q:Math.max(0,parseInt(g('q'),10)||0)});if(!p.img&&g('img'))p.img=g('img');if(!p.tag&&g('tag'))p.tag=g('tag')});
+  return [...M.values()];
+}
+
+/* ===== Demo 用的假資料庫（存在這台裝置） ===== */
+const DKEY='suyuan-demo-3',T=d=>new Date(d).getTime();
+function seed(){return{uid:null,stock:{},
+  users:{'g-demo':{uid:'g-demo',name:'王小明',email:'xiaoming@example.com',via:'Google',since:T('2026-10-18T12:00:00+08:00')},'e-lin':{uid:'e-lin',name:'林先生',email:'lin@example.com',via:'Email',since:T('2026-11-20T12:00:00+08:00')}},
+  orders:[
+    {id:'SY20261128-L7QX',uid:'e-lin',name:'林先生',items:[{id:'G04',n:'菲律賓黑紫枝椏蝦虎',s:'公',p:650,q:1},{id:'G04',n:'菲律賓黑紫枝椏蝦虎',s:'母',p:550,q:1}],ship:'活體宅配',fee:250,note:'希望週六到貨',total:1450,status:'待付款',at:T('2026-11-28T20:14:00+08:00')},
+    {id:'SY20261121-8KD2',uid:'g-demo',name:'王小明',items:[{id:'H03',n:'沙巴綠魔吸鰍',s:'7～9cm',p:420,q:2},{id:'F01',n:'高夠力 Crest 鼠魚飼料',s:'',p:280,q:1}],ship:'活體宅配',fee:250,note:'',total:1370,status:'已出貨',at:T('2026-11-21T21:03:00+08:00')},
+    {id:'SY20261102-3PZM',uid:'g-demo',name:'王小明',items:[{id:'C01',n:'葛伊鼠',s:'',p:350,q:3}],ship:'工作室自取',fee:0,note:'',total:1050,status:'已完成',at:T('2026-11-02T15:40:00+08:00')}
+  ]}}
+let D=LIVE?null:(load(DKEY)||seed());
+const saveD=()=>store(DKEY,D);
+function mockApi(){
+  const cbs=[],set=u=>{D.uid=u?u.uid:null;saveD();cbs.forEach(f=>f(u))};
+  return{
+    onUser(cb){cbs.push(cb);cb(D.uid?D.users[D.uid]:null)},
+    async google(){set(D.users['g-demo'])},
+    async email(mode,email,pw,name){
+      if(pw.length<6)throw '密碼至少要 6 碼';
+      let u=Object.values(D.users).find(x=>x.email===email);
+      if(mode==='in'){if(!u)throw '找不到這個帳號，請先註冊';return set(u)}
+      if(u)throw '這個 Email 已經註冊過，請直接登入';
+      u={uid:'e-'+Date.now().toString(36),name:name||email.split('@')[0],email,via:'Email',since:Date.now()};D.users[u.uid]=u;set(u);
+    },
+    async out(){set(null)},
+    async place(o){o.items.forEach(x=>{const p=PM[x.id],v=p&&p.v.find(y=>y.s===x.s);if(v)D.stock[x.id+'|'+x.s]=Math.max(0,getQ(p,v)-x.q)});D.orders.unshift(o);saveD()},
+    async myOrders(uid){return D.orders.filter(o=>o.uid===uid).sort((a,b)=>b.at-a.at)},
+    async allOrders(){return [...D.orders].sort((a,b)=>b.at-a.at)},
+    async setStatus(id,st){const o=D.orders.find(x=>x.id===id);if(o)o.status=st;saveD()},
+    isAdmin(){return true}
+  };
+}
+
+/* ===== 正式版：Firebase 會員與訂單 ===== */
+function errMsg(e){
+  if(typeof e==='string')return e;
+  const c=(e&&e.code)||'',M={'auth/invalid-credential':'Email 或密碼不正確','auth/wrong-password':'Email 或密碼不正確','auth/user-not-found':'Email 或密碼不正確','auth/invalid-login-credentials':'Email 或密碼不正確','auth/email-already-in-use':'這個 Email 已經註冊過，請直接登入','auth/weak-password':'密碼至少要 6 碼','auth/invalid-email':'請輸入正確的 Email','auth/popup-closed-by-user':'登入視窗被關掉了，請再試一次','auth/cancelled-popup-request':'登入視窗被關掉了，請再試一次','auth/popup-blocked':'瀏覽器擋住了登入視窗，請允許彈出視窗後再試','auth/unauthorized-domain':'這個網址還沒加入 Firebase 的授權網域','auth/network-request-failed':'網路連線有問題，請再試一次','auth/too-many-requests':'嘗試太多次，請稍後再試','permission-denied':'沒有權限，請確認 Firebase 規則和店家 Email 設定'};
+  return M[c]||`發生錯誤，請再試一次（${c||e}）`;
+}
+async function fireApi(){
+  const B='https://www.gstatic.com/firebasejs/10.14.1/';
+  const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const app=initializeApp(CFG.firebase),auth=A.getAuth(app),db=F.getFirestore(app);
+  const map=u=>u?{uid:u.uid,name:u.displayName||(u.email||'').split('@')[0]||'會員',email:u.email||'',via:u.providerData.some(x=>x.providerId==='google.com')?'Google':'Email',since:Date.parse(u.metadata.creationTime)||Date.now()}:null;
+  const cbs=[];let last;
+  A.onAuthStateChanged(auth,u=>{last=map(u);cbs.forEach(f=>f(last))});
+  const wrap=async fn=>{try{return await fn()}catch(e){throw errMsg(e)}};
+  const admins=(CFG.admins||[]).map(x=>String(x).trim().toLowerCase());
+  return{
+    onUser(cb){cbs.push(cb);if(last!==undefined)cb(last)},
+    google:()=>wrap(()=>A.signInWithPopup(auth,new A.GoogleAuthProvider())),
+    email:(mode,email,pw,name)=>wrap(async()=>{if(mode==='in')return A.signInWithEmailAndPassword(auth,email,pw);const c=await A.createUserWithEmailAndPassword(auth,email,pw);if(name){await A.updateProfile(c.user,{displayName:name});last=map(auth.currentUser);cbs.forEach(f=>f(last))}}),
+    out:()=>A.signOut(auth),
+    place:o=>wrap(()=>F.setDoc(F.doc(db,'orders',o.id),o)),
+    myOrders:uid=>wrap(async()=>(await F.getDocs(F.query(F.collection(db,'orders'),F.where('uid','==',uid)))).docs.map(d=>d.data()).sort((a,b)=>b.at-a.at)),
+    allOrders:()=>wrap(async()=>(await F.getDocs(F.query(F.collection(db,'orders'),F.orderBy('at','desc')))).docs.map(d=>d.data())),
+    setStatus:(id,st)=>wrap(()=>F.updateDoc(F.doc(db,'orders',id),{status:st})),
+    isAdmin:u=>!!u&&admins.includes((u.email||'').toLowerCase())
+  };
+}
+
+/* ===== 畫面狀態 ===== */
+let P=[],PM={},CATS=['全部'],api=null,user=null,pending=false,justLogged=false,busy=false,ship='home',loadErr='';
+const F={cat:'全部',q:'',sort:'d',inst:false},sel={};
+const CKEY=LIVE?'suyuan-cart':'suyuan-demo-cart-3';
+let cart=load(CKEY)||(LIVE?[]:[{id:'G05',s:'',q:2},{id:'H04',s:'5～6cm',q:3}]);
+const saveCart=()=>store(CKEY,cart);
+const getQ=(p,v)=>{if(LIVE)return v.q;const k=p.id+'|'+v.s;return k in D.stock?D.stock[k]:v.q};
+const view=()=>{const h=location.hash.slice(1);return h==='member'||h==='admin'?h:'shop'};
+const isAdmin=()=>!!api&&api.isAdmin(user);
+
+function parts(p,i){
+  const vi=Math.min(sel[p.id]||0,p.v.length-1),v=p.v[vi],q=getQ(p,v),u=esc(p.u||'隻'),id=esc(p.id);
+  const vs=p.v.length>1?`<div class="vs" role="group" aria-label="選擇規格">${p.v.map((x,j)=>`<button class="v${j===vi?' on':''}" data-act="var" data-id="${id}" data-j="${j}" aria-pressed="${j===vi}">${esc(x.s)}</button>`).join('')}</div>`:`<div class="vs">${v.s?`<span class="v1">規格 ${esc(v.s)}</span>`:''}</div>`;
+  const flag=q===0?'<span class="flag out">售完</span>':q<=3?`<span class="flag">剩 ${q} ${u}</span>`:'';
+  const pr=v.p==null?'<span class="price q">私訊報價</span>':`<span class="price"><small>NT$</small>${fmt(v.p)}</span>`;
+  const ask=`我想詢問 ${p.n}${v.s?' '+v.s:''}`;
+  const act=q===0?'<span class="sold">已售完</span>':v.p==null?(LINE?`<a class="ask" href="${esc(lineMsg(ask))}" target="_blank" rel="noopener">LINE 詢價</a>`:`<button class="ask" data-act="ask" data-id="${id}">LINE 詢價</button>`):`<button class="add" data-act="add" data-id="${id}" aria-label="加入購物車：${esc(p.n)} ${esc(v.s)}"><svg class="pl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;
+  const tg=(p.tag||'').split(/[、,，\s]+/).filter(t=>t&&!/^(新到|new)$/i.test(t));
+  const name=`${tg.length?`<p class="tags">${tg.map(t=>`<span${/珍稀/.test(t)?' class="hi"':''}>${esc(t)}</span>`).join('')}</p>`:''}<h3>${esc(p.n)}</h3>${p.sci?`<p class="sci"${p.item?' style="font-style:normal"':''}>${esc(p.sci)}</p>`:''}`,note=p.note?`<p class="nt">${esc(p.note)}</p>`:'';
+  return {vs,flag,pr,act,name,note};
+}
+function card(p,i,pre='c'){const x=parts(p,i);return `<article class="card"><div class="art">${art(p,i,pre)}${x.flag}</div><div class="cb">${x.name}${x.note}${x.vs}<div class="pr">${x.pr}${x.act}</div></div></article>`}
+function row(p,i){const x=parts(p,i);return `<article class="rowi"><div class="th">${art(p,i,'l')}${x.flag}</div><div class="ri">${x.name}${x.note}${x.vs}</div><div class="rp">${x.pr}${x.act}</div></article>`}
+function renderShop(){
+  let NEW=P.filter(p=>/新到|new/i.test(p.tag||'')),mode='new';const sp=$('#newStrip'),sl=sp.scrollLeft;
+  if(!NEW.length){NEW=P.filter(p=>/珍稀|少見/.test(p.tag||''));mode='rare'}
+  $('#newK').textContent=mode==='new'?'New Arrivals':'Rare Finds';$('#newH').textContent=mode==='new'?'本週新到':'珍稀與少見';$('#footNew').textContent=$('#newH').textContent;
+  $('#new').hidden=!NEW.length;$('#heroGo').href=NEW.length?'#new':'#fish';$('#heroGo').textContent=!NEW.length?'看魚單':mode==='new'?'看看本週新到':'看看珍稀魚種';
+  sp.innerHTML=NEW.map(p=>card(p,P.indexOf(p),'s')).join('');sp.scrollLeft=sl;
+  const cs=CATS.slice(1);$('#cats-sec').hidden=cs.length<2;
+  $('#tiles').innerHTML=cs.map(c=>{const ps=P.filter(p=>p.c===c),rp=ps.find(p=>p.img||p.k||p.item)||ps[0];return `<button class="tile" data-act="tile" data-c="${esc(c)}"><span class="ta">${rp?art(rp,P.indexOf(rp),'t'):''}</span><i>${ps.length} 項</i><span class="tt"><b>${esc(c)}</b>${EN[c]?`<span>${EN[c]}</span>`:''}</span></button>`}).join('');
+  $('#cats').innerHTML=CATS.map(c=>`<button class="chip${F.cat===c?' on':''}" data-act="cat" data-c="${esc(c)}" aria-pressed="${F.cat===c}">${esc(c)}<i>${c==='全部'?P.length:P.filter(p=>p.c===c).length}</i></button>`).join('');
+  if(loadErr){$('#grid').innerHTML=`<p class="empty">${esc(loadErr)}</p>`;$('#upd').textContent='';return}
+  const pv=p=>p.v[Math.min(sel[p.id]||0,p.v.length-1)].p;
+  let L=P.filter(p=>(F.cat==='全部'||p.c===F.cat)&&(!F.q||(p.n+' '+p.sci).toLowerCase().includes(F.q.toLowerCase()))&&(!F.inst||p.v.some(v=>getQ(p,v)>0)));
+  if(F.sort!=='d')L=[...L].sort((a,b)=>{const x=pv(a),y=pv(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return F.sort==='a'?x-y:y-x});
+  $('#grid').innerHTML=L.length?L.map(p=>row(p,P.indexOf(p))).join(''):'<p class="empty">找不到符合的品項，換個關鍵字或分類試試。</p>';
+  $('#upd').textContent=`${P.length} 項商品，其中 ${P.filter(p=>p.v.some(v=>getQ(p,v)>0)).length} 項有貨`;
+}
+
+function lines(){return cart.map((c,i)=>{const p=PM[c.id],v=p&&p.v.find(x=>x.s===c.s);return p&&v&&v.p!=null?{...c,i,p,v,max:getQ(p,v)}:null}).filter(Boolean)}
+function totals(L){const sub=L.reduce((a,x)=>a+x.v.p*x.q,0),fee=ship==='home'&&L.length&&sub<FREE?FEE:0;return{sub,fee,tot:sub+fee}}
+function renderCart(){
+  const L=lines(),t=totals(L);
+  $('#cnt').textContent=L.reduce((a,x)=>a+x.q,0);
+  $('#cl').innerHTML=L.length?L.map(x=>`<div class="li"><div>${esc(x.p.n)} <span class="mute">${esc(x.s)}</span><div class="mute small">NT$${fmt(x.v.p)} / ${esc(x.p.u||'隻')}${x.q>=x.max?`，庫存只剩 ${x.max}`:''}</div></div><div class="num">NT$${fmt(x.v.p*x.q)}</div><div class="step"><button data-act="dec" data-i="${x.i}" aria-label="減少">−</button><span>${x.q}</span><button data-act="inc" data-i="${x.i}" aria-label="增加">+</button></div><div class="num"><button class="rm" data-act="rm" data-i="${x.i}">移除</button></div></div>`).join(''):'<div class="empty"><p>購物車是空的。</p><p style="margin-top:12px"><a class="btn" href="#fish" data-act="shut">去看魚單</a></p></div>';
+  $('#ct').innerHTML=`<div class="sumr"><span>小計</span><span class="num">NT$${fmt(t.sub)}</span></div><div class="sumr"><span>運費${ship==='home'&&FEE>0&&FREE>0?`（滿 NT$${fmt(FREE)} 免運）`:''}</span><span class="num">NT$${fmt(t.fee)}</span></div><div class="sumr tot"><span>總計</span><span class="num">NT$${fmt(t.tot)}</span></div>`;
+  $('#co').disabled=!L.length||busy;
+  $('#co').textContent=busy?'送出中…':user?'送出訂單':'登入並送出訂單';
+}
+function add(id){
+  const p=PM[id];if(!p)return;const v=p.v[Math.min(sel[id]||0,p.v.length-1)],max=getQ(p,v),c=cart.find(x=>x.id===id&&x.s===v.s);
+  if(c){if(c.q>=max){toast(`${p.n} ${v.s} 庫存只剩 ${max} ${p.u||'隻'}`);return}c.q++}else cart.push({id,s:v.s,q:1});
+  saveCart();renderCart();toast(`已加入購物車：${p.n} ${v.s}`);return true;
+}
+function openCart(){$('#cart').hidden=false;$('#back').hidden=false;document.body.style.overflow='hidden';$('#cartX').focus()}
+function closeCart(){$('#cart').hidden=true;$('#back').hidden=true;document.body.style.overflow=''}
+function openModal(h){$('#modal .mbox').innerHTML='<button class="x" data-act="close" aria-label="關閉">×</button>'+h;$('#modal').hidden=false}
+function closeModal(){$('#modal').hidden=true;pending=false;justLogged=false}
+
+function openLogin(msg){
+  if(!api){toast('會員系統還在載入，請稍候');return}
+  let mode='in';
+  openModal(`<h3>登入會員</h3><p class="mute">${esc(msg||'登入後可以送出訂單、查看訂單進度和會員等級。')}</p>${INAPP?'<p class="note">你正在 LINE、Facebook 或 Instagram 裡開啟網站，這裡沒辦法用 Google 登入。請改用 Email，或點右上角選單「用瀏覽器開啟」。</p>':'<button class="btn ghost wide" id="gb" style="margin-top:16px">使用 Google 帳號登入</button><div class="or">或用 Email</div>'}<div class="tabs"${INAPP?' style="margin-top:16px"':''}><button type="button" class="on" data-m="in">登入</button><button type="button" data-m="up">註冊</button></div><form class="f" id="lf" novalidate><label id="nw" hidden>名字<input id="ln" autocomplete="name"></label><label>Email<input id="le" type="email" autocomplete="email"></label><label>密碼（至少 6 碼）<input id="lp" type="password" autocomplete="current-password"></label><p class="err" id="er" role="alert"></p><button class="btn wide" id="ls">登入</button></form>${LIVE?'':'<p class="mute small" style="margin-top:12px">Demo：Google 登入會進入示範會員「王小明」；Email 帳號只存在這台裝置。</p>'}`);
+  const er=$('#er');
+  if($('#gb'))$('#gb').onclick=async()=>{justLogged=true;er.textContent='';try{await api.google()}catch(x){justLogged=false;er.textContent=x}};
+  const tabs=document.querySelectorAll('.tabs button');
+  tabs.forEach(b=>b.onclick=()=>{mode=b.dataset.m;tabs.forEach(x=>x.classList.toggle('on',x===b));$('#nw').hidden=mode!=='up';$('#ls').textContent=mode==='up'?'註冊並登入':'登入';$('#lp').autocomplete=mode==='up'?'new-password':'current-password';er.textContent=''});
+  $('#lf').onsubmit=async e=>{e.preventDefault();const em=$('#le').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='請輸入正確的 Email';return}
+    justLogged=true;er.textContent='';$('#ls').disabled=true;try{await api.email(mode,em,$('#lp').value,$('#ln').value.trim())}catch(x){justLogged=false;er.textContent=x}if($('#ls'))$('#ls').disabled=false};
+}
+function setUser(u){
+  user=u;$('#who').textContent=u?u.name:'登入';
+  $('#adminLink').hidden=LIVE&&!isAdmin();
+  renderCart();
+  if(u&&justLogged){justLogged=false;$('#modal').hidden=true;toast(`歡迎，${u.name}`);if(pending){pending=false;place()}}
+  if(view()==='member')renderMember();
+  if(view()==='admin')renderAdmin();
+}
+function checkout(){if(!lines().length||busy)return;if(!user){pending=true;openLogin('送出訂單前請先登入，訂單會存在你的會員帳號裡。');return}place()}
+async function place(){
+  const L=lines();if(!L.length||busy||!user)return;
+  const bad=L.find(x=>x.q>x.max);if(bad){toast(`${bad.p.n} ${bad.s} 庫存只剩 ${bad.max}`);return}
+  const t=totals(L),d=new Date(),ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  const o={id:`SY${ymd}-${Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'0')}`,uid:user.uid,name:user.name,email:user.email,items:L.map(x=>({id:x.id,n:x.p.n,s:x.s,p:x.v.p,q:x.q})),ship:ship==='home'?'活體宅配':'工作室自取',fee:t.fee,note:$('#note').value.trim().slice(0,300),total:t.tot,status:'待付款',at:Date.now()};
+  busy=true;renderCart();
+  try{await api.place(o)}catch(e){busy=false;renderCart();toast(String(e));return}
+  busy=false;cart=[];saveCart();$('#note').value='';closeCart();renderShop();renderCart();
+  const txt=`溯源水族訂單 ${o.id}\n`+o.items.map(x=>`${x.n} ${x.s} × ${x.q}　NT$${fmt(x.p*x.q)}`).join('\n')+`\n運送：${o.ship}（運費 NT$${o.fee}）\n總計：NT$${fmt(o.total)}`+(o.note?`\n備註：${o.note}`:'');
+  openModal(`<h3>訂單已送出</h3><p class="oid">${esc(o.id)}</p><p>總計 NT$${fmt(o.total)}</p><ol class="steps"><li>${LINE?`<a href="${esc(lineAdd())}" target="_blank" rel="noopener">加入溯源水族的 LINE 官方帳號</a>`:'加入溯源水族的 LINE 官方帳號'}</li><li>傳送訂單內容，我們確認魚況和出貨日</li><li>匯款時在備註填上訂單編號</li></ol><div class="row">${LINE?`<a class="btn" href="${esc(lineMsg(txt))}" target="_blank" rel="noopener">用 LINE 傳送訂單</a><button class="btn ghost" id="cp">複製訂單內容</button>`:'<button class="btn" id="cp">複製訂單內容</button>'}<a class="btn ghost" href="#member" data-act="close">查看我的訂單</a></div>${LIVE?'':'<p class="mute small" style="margin-top:12px">填好 LINE 官方帳號 ID 後，這裡會多一個「用 LINE 傳送訂單」按鈕。</p>'}`);
+  $('#cp').onclick=()=>{try{navigator.clipboard.writeText(txt).then(()=>toast('訂單內容已複製，可以直接貼到 LINE'),()=>toast('無法複製，請記下訂單編號'))}catch(e){toast('無法複製，請記下訂單編號')}};
+}
+
+function oc(o){
+  const j=STATUS.indexOf(o.status);
+  return `<article class="oc"><div class="oh"><span class="oid">${esc(o.id)}</span><span class="stt s${j}">${esc(o.status)}</span></div><p class="mute small">${dt(o.at)} 下單，${esc(o.ship)}</p><ul class="oi">${(o.items||[]).map(x=>`<li><span>${esc(x.n)} ${esc(x.s)} × ${Number(x.q)}</span><span class="num">NT$${fmt(x.p*x.q)}</span></li>`).join('')}</ul><div class="ot"><span class="mute">運費 NT$${fmt(o.fee)}</span><span class="num">總計 NT$${fmt(o.total)}</span></div><ol class="track">${STATUS.map((s,k)=>`<li class="${k<=j?'on':''}">${s}</li>`).join('')}</ol></article>`;
+}
+async function renderMember(){
+  const el=$('#v-member'),u=user;
+  if(!u){el.innerHTML='<div class="panel gate"><h2>會員中心</h2><p class="mute">登入後可以查看訂單進度、累積消費和會員等級。</p><div class="row"><button class="btn" data-act="login">登入或註冊</button></div></div>';return}
+  el.innerHTML='<p class="mute">訂單載入中…</p>';
+  let mine=[];try{mine=await api.myOrders(u.uid)}catch(e){toast(String(e))}
+  if(view()!=='member'||user!==u)return;
+  const spent=mine.filter(o=>o.status!=='待付款').reduce((a,o)=>a+o.total,0),vip=spent>=VIP;
+  el.innerHTML=`<div class="mgrid"><div class="panel prof"><h2>${esc(u.name)}</h2><p class="mute">${esc(u.email)}（${u.via} 登入）</p><p class="small">${dt(u.since)} 加入會員</p><div class="tier"><div class="tl"><span>${vip?'VIP 會員':'一般會員'}</span><span class="num">累積 NT$${fmt(spent)}</span></div><div class="bar"><i style="width:${Math.min(100,spent/VIP*100).toFixed(1)}%"></i></div><p class="mute small">${vip?'已經是 VIP，新到貨可以優先預購。':`再消費 NT$${fmt(VIP-spent)} 升級 VIP，新到貨可以優先預購。`}</p></div><div class="row"><button class="btn ghost" data-act="out">登出</button></div></div><div class="orders"><h2>我的訂單</h2>${mine.length?mine.map(oc).join(''):'<p class="empty">還沒有訂單，去魚單逛逛吧。</p>'}</div></div>`;
+}
+async function renderAdmin(){
+  const el=$('#v-admin');
+  if(!api){el.innerHTML='<p class="mute">載入中…</p>';return}
+  if(LIVE&&!isAdmin()){el.innerHTML=`<div class="panel gate"><h2>店家後台</h2><p class="mute">只有店家帳號可以進入。${user?'你目前登入的帳號不是店家帳號。':'請先用店家的 Google 帳號登入。'}</p>${user?'':'<div class="row"><button class="btn" data-act="login">登入</button></div>'}</div>`;return}
+  el.innerHTML='<p class="mute">訂單載入中…</p>';
+  let O=[];try{O=await api.allOrders()}catch(e){toast(String(e))}
+  if(view()!=='admin')return;
+  el.innerHTML=`<h2>店家後台</h2><p class="mute" style="margin-top:6px">${LIVE?'只有你的店家帳號看得到這頁。':'Demo 誰都能看；正式上線後只有你的店家帳號能進，權限由 Firebase 規則控管。'}</p><div class="sum">${STATUS.map((s,j)=>`<div class="sm${j===0?' hot':''}"><b>${O.filter(o=>o.status===s).length}</b><span>${s}</span></div>`).join('')}</div>${O.length?`<div class="scroll"><table class="stack"><thead><tr><th>訂單</th><th>會員</th><th>內容</th><th>運送</th><th class="num">金額</th><th>狀態</th></tr></thead><tbody>${O.map(o=>`<tr><td data-l="訂單"><div>${esc(o.id)}<br><span class="mute small">${dt(o.at)}</span></div></td><td data-l="會員"><div>${esc(o.name)}${o.email?`<br><span class="mute small">${esc(o.email)}</span>`:''}</div></td><td data-l="內容"><div>${(o.items||[]).map(x=>`${esc(x.n)} ${esc(x.s)} × ${Number(x.q)}`).join('<br>')}${o.note?`<br><span class="mute small">備註：${esc(o.note)}</span>`:''}</div></td><td data-l="運送"><div>${esc(o.ship)}</div></td><td data-l="金額" class="num"><div>NT$${fmt(o.total)}</div></td><td data-l="狀態"><div><select data-act="st" data-id="${esc(o.id)}" aria-label="${esc(o.id)} 的狀態">${STATUS.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">還沒有訂單。</p>'}`;
+}
+function route(){
+  const h=location.hash.slice(1),v=view(),key=v==='shop'?(h==='info'||h==='how'?'#'+h:'#fish'):'#'+v;
+  ['shop','member','admin'].forEach(x=>{$('#v-'+x).hidden=x!==v});
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===key));
+  if(v==='member')renderMember();
+  if(v==='admin')renderAdmin();
+  if(v==='shop'&&['fish','info','new','how','cats-sec'].includes(h)&&document.getElementById(h))requestAnimationFrame(()=>document.getElementById(h).scrollIntoView());else scrollTo(0,0);
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id;
+  if(a==='cat'){F.cat=b.dataset.c;renderShop()}
+  else if(a==='tile'){F.cat=b.dataset.c;renderShop();document.getElementById('fish').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+  else if(a==='var'){sel[id]=+b.dataset.j;renderShop()}
+  else if(a==='add'){if(add(id)){b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),1000)}}
+  else if(a==='ask')toast(`填好 LINE 官方帳號 ID 後，這裡會直接開啟 LINE 詢問「${PM[id]?PM[id].n:''}」`);
+  else if(a==='inc'||a==='dec'){const x=lines().find(y=>y.i===+b.dataset.i);if(!x)return;const c=cart[x.i];if(a==='inc'){if(c.q>=x.max){toast(`庫存只剩 ${x.max} ${x.p.u||'隻'}`);return}c.q++}else if(c.q>1)c.q--;else cart.splice(x.i,1);saveCart();renderCart()}
+  else if(a==='rm'){cart.splice(+b.dataset.i,1);saveCart();renderCart()}
+  else if(a==='shut')closeCart();
+  else if(a==='login')openLogin();
+  else if(a==='out'){api&&api.out();toast('已登出')}
+  else if(a==='close')closeModal();
+  else if(a==='reset'&&!LIVE){D=seed();saveD();cart=[{id:'G05',s:'',q:2},{id:'H04',s:'5～6cm',q:3}];saveCart();Object.keys(sel).forEach(k=>delete sel[k]);api=mockApi();api.onUser(setUser);renderShop();route();toast('Demo 資料已重置')}
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.dataset.act==='st'){try{await api.setStatus(t.dataset.id,t.value);toast(`${t.dataset.id} 已改成「${t.value}」`)}catch(x){toast(String(x))}renderAdmin()}
+  else if(t.name==='ship'){ship=t.value;renderCart()}
+  else if(t.id==='sort'){F.sort=t.value;renderShop()}
+  else if(t.id==='instock'){F.inst=t.checked;renderShop()}
+});
+$('#q').addEventListener('input',e=>{F.q=e.target.value.trim();renderShop()});
+document.querySelectorAll('.ar').forEach(x=>x.onclick=()=>{const sp=$('#newStrip');sp.scrollBy({left:+x.dataset.dir*sp.clientWidth*.8,behavior:'smooth'})});
+$('#newStrip').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const sp=e.currentTarget;sp.scrollBy({left:(e.key==='ArrowRight'?1:-1)*sp.clientWidth*.8,behavior:'smooth'})}});
+$('#theme').onclick=()=>{const r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),nx=cur==='dark'?'light':'dark';r.dataset.theme=nx;try{localStorage.setItem('suyuan-theme',nx)}catch(e){}toast(nx==='dark'?'已切換成深色模式':'已切換成淺色模式')};
+$('#cartBtn').onclick=openCart;
+$('#cartX').onclick=closeCart;
+$('#back').onclick=closeCart;
+$('#co').onclick=checkout;
+$('#who').onclick=()=>{if(user)location.hash='member';else openLogin()};
+$('#heroJoin').onclick=()=>{if(user)location.hash='member';else openLogin()};
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#modal').hidden)closeModal();else if(!$('#cart').hidden)closeCart()});
+window.addEventListener('hashchange',route);
+
+/* ===== 啟動 ===== */
+{const TX=CFG.text||{};document.querySelectorAll('[data-k]').forEach(el=>{const v=TX[el.dataset.k];if(typeof v!=='string'||!v.trim())return;
+  if(el.dataset.k==='heroTitle'){const w=v.trim().split(/[\s\u3000]+/),cjk=c=>/[\u3000-\u9fff\uff00-\uffef]/.test(c||'');el.innerHTML=w.map((x,i)=>(i&&!(cjk(w[i-1].slice(-1))&&cjk(x[0]))?' ':'')+`<span class="nb">${esc(x)}</span>`).join('')}
+  else el.textContent=v.trim()});
+ const LK=CFG.links||{},NM={facebook:'Facebook',instagram:'Instagram',threads:'Threads',line:'LINE'},items=Object.keys(NM).filter(k=>/^https:\/\//i.test(LK[k]||''));
+ if(LINE&&!items.includes('line')){LK.line=lineAdd();items.push('line')}
+ if(items.length){$('#followList').innerHTML=items.map(k=>`<li><a href="${esc(LK[k])}" target="_blank" rel="noopener">${NM[k]}</a></li>`).join('');$('#follow').hidden=false;if(items.some(k=>k!=='line'))$('#followHint').hidden=true}}
+$('#demo').hidden=LIVE;$('#resetWrap').hidden=LIVE;$('#adminLink').hidden=LIVE;
+route();renderCart();
+(async()=>{
+  try{P=CFG.sheetCsv?fromCsv(await (await fetch(CFG.sheetCsv,{cache:'no-store'})).text()):SAMPLE;if(!P.length)loadErr='魚單是空的，請到試算表新增品項。'}
+  catch(e){P=[];loadErr='魚單載入失敗，請稍後重新整理。'}
+  PM=Object.fromEntries(P.map(p=>[p.id,p]));CATS=['全部',...new Set(P.map(p=>p.c))];
+  renderShop();renderCart();
+})();
+(async()=>{
+  try{api=LIVE?await fireApi():mockApi();api.onUser(setUser)}
+  catch(e){toast('會員系統載入失敗，請重新整理頁面')}
+})();
+</script>
+</body>
+</html>
