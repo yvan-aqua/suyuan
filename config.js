@@ -11,7 +11,7 @@ window.SUYUAN_CONFIG = {
   firebase: null,
 
   // 魚單試算表「發布到網路」的 CSV 網址
-  sheetCsv: "",
+  sheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQcVR-eGq029NHQR2G8TyIgfPeN6tS1ff74rl1rYl4GZ8_DLRKDgerfLh5b-C8v4CPzE257xqtW5J4_/pub?gid=1427034734&single=true&output=csv",
 
   // LINE 官方帳號 ID（@ 開頭）
   lineId: "",
