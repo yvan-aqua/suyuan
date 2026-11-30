@@ -224,6 +224,7 @@ th.num,td.num{text-align:right}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .tile{display:grid;gap:10px;align-content:start;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
 .tile .ta{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--art)}
+.ss{position:absolute;inset:0}.ss img{position:absolute;inset:0;opacity:0;transition:opacity 1.8s ease}.ss img.on{opacity:1}
 .tile .ta svg,.tile .ta img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 .tile:hover .ta svg,.tile:hover .ta img{transform:scale(1.04)}
 .tile .tt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 10px}
@@ -352,6 +353,7 @@ a.art,a.th{text-decoration:none;color:inherit}
 .btn.sm{min-height:38px;padding:0 15px;font-size:14.5px;border-radius:10px}
 .orw{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.6fr) auto;gap:8px;margin-bottom:8px;align-items:center}.orw input{padding:8px 10px}
 .arow.mr{grid-template-columns:minmax(0,1fr)}
+.cpk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.cp{padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;aspect-ratio:4/3;background:var(--art);cursor:pointer;opacity:.7}.cp.sel{border-color:var(--ink);opacity:1}.cp img{width:100%;height:100%;object-fit:cover;display:block}
 .mbox.wide{width:min(720px,100%)}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .fs{border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;margin:0;display:grid;gap:10px;min-width:0}
@@ -490,7 +492,7 @@ const CFG=Object.assign({firebase:null,sheetCsv:'',lineId:'',admins:[],cloudinar
 const LIVE=!!(CFG.firebase&&CFG.firebase.apiKey);
 const LINE=(CFG.lineId||'').trim().replace(/[^@\w.\-]/g,'').replace(/^(?!@)(?=.)/,'@');
 const num=(v,d)=>{const n=Number(v);return v!==undefined&&v!==null&&v!==''&&Number.isFinite(n)&&n>=0?n:d};
-const VIP=num(CFG.vipAmount,3000),FEE=num(CFG.shipFee,250),FREE=num(CFG.freeShipping,2000),STATUS=['待付款','已付款','已出貨','已完成'],ALLST=[...STATUS,'已取消'],SHOWQ=num(CFG.stockShow,3);
+const VIP=num(CFG.vipThreshold,25000),KEEP=num(CFG.vipKeep,5000),VDAYS=num(CFG.vipDays,365),FEE=num(CFG.shipFee,250),FREE=num(CFG.freeShipping,2000),STATUS=['待付款','已付款','已出貨','已完成'],ALLST=[...STATUS,'已取消'],SHOWQ=num(CFG.stockShow,3);
 const fmtTemp=t=>{t=String(t||'').trim();return /^[\d.\s~～〜\-–—到至,，]+$/.test(t)?t.replace(/\s*[~〜\-–—到至]\s*/g,'～').replace(/[,，]/g,'、')+'°C':t};
 const normPhone=x=>{x=String(x||'').replace(/[\s\-()]/g,'');if(/^\+?8869\d{8}$/.test(x))x='0'+x.replace(/^\+?886/,'');return x};
 const okPhone=x=>/^09\d{8}$/.test(x);
@@ -695,11 +697,11 @@ function mockApi(){
     async myOrders(uid){return D.orders.filter(o=>o.uid===uid).sort((a,b)=>b.at-a.at)},
     async allOrders(){return [...D.orders].sort((a,b)=>b.at-a.at)},
     async setStatus(id,st){const o=D.orders.find(x=>x.id===id);if(o)o.status=st;saveD()},
-    async catPublic(){return D.cat?{items:pubItems(D.cat.items),rev:D.cat.rev}:null},
+    async catPublic(){return D.cat?{items:pubItems(D.cat.items),cats:D.cat.cats||{},rev:D.cat.rev}:null},
     async catVip(){return D.cat?{items:vipItems(D.cat.items)}:null},
     async catMember(){return D.cat?{items:memberItems(D.cat.items)}:null},
     async catMaster(){return D.cat||null},
-    async catSave(items){D.cat={items:JSON.parse(JSON.stringify(items)),rev:Date.now()};D.stock={};saveD();return D.cat.rev},
+    async catSave(items,cats){D.cat={items:JSON.parse(JSON.stringify(items)),cats:cats||{},rev:Date.now()};D.stock={};saveD();return D.cat.rev},
     isAdmin(){return true}
   };
 }
@@ -755,7 +757,7 @@ async function fireApi(){
     catMember:()=>wrap(async()=>{const s=await F.getDoc(F.doc(db,'catalog','member'));return s.exists()?s.data():null}),
     catVip:()=>wrap(async()=>{const s=await F.getDoc(F.doc(db,'catalog','vip'));return s.exists()?s.data():null}),
     catMaster:()=>wrap(async()=>{const s=await F.getDoc(F.doc(db,'catalog','master'));return s.exists()?s.data():null}),
-    catSave:items=>wrap(async()=>{const rev=Date.now(),b=F.writeBatch(db);b.set(F.doc(db,'catalog','master'),{items,rev});b.set(F.doc(db,'catalog','public'),{items:pubItems(items),rev});b.set(F.doc(db,'catalog','vip'),{items:vipItems(items),rev});b.set(F.doc(db,'catalog','member'),{items:memberItems(items),rev});await b.commit();return rev}),
+    catSave:(items,cats)=>wrap(async()=>{const rev=Date.now(),b=F.writeBatch(db);cats=cats||{};b.set(F.doc(db,'catalog','master'),{items,cats,rev});b.set(F.doc(db,'catalog','public'),{items:pubItems(items),cats,rev});b.set(F.doc(db,'catalog','vip'),{items:vipItems(items),rev});b.set(F.doc(db,'catalog','member'),{items:memberItems(items),rev});await b.commit();return rev}),
     isAdmin:u=>!!u&&admins.includes((u.email||'').toLowerCase())
   };
 }
@@ -774,8 +776,10 @@ const CCK='suyuan-cat-2';
 let PUBI=[],MP=null;
 const exempt=()=>LIVE&&isAdmin();
 const canPrice=()=>PREV==='guest'?false:PREV?true:!!user&&(exempt()||(!!user.phone&&!!user.verified));
-const isVipV=()=>PREV==='vip'?true:PREV?false:!!(user&&user.vip);
-function applyCatalog(items){PUBI=items;P=items.map(normP).filter(p=>p.status!=='draft');if(MP)P.forEach(p=>p.v.forEach(v=>{const m=MP[p.id+'|'+v.s];if(m){v.p=m.p;v.sp=m.sp}}));PM=Object.fromEntries(P.map(p=>[p.id,p]));CATS=['全部',...new Set(P.map(p=>p.c))]}
+const vipOn=u=>!!(u&&u.vip&&(+u.vipUntil||0)>Date.now());
+const isVipV=()=>PREV==='vip'?true:PREV?false:vipOn(user);
+let CATCFG={},ACATS={};
+function applyCatalog(items,cats){if(cats!==undefined)CATCFG=cats||{};PUBI=items;P=items.map(normP).filter(p=>p.status!=='draft');if(MP)P.forEach(p=>p.v.forEach(v=>{const m=MP[p.id+'|'+v.s];if(m){v.p=m.p;v.sp=m.sp}}));PM=Object.fromEntries(P.map(p=>[p.id,p]));CATS=['全部',...new Set(P.map(p=>p.c))]}
 const selv=p=>{const s=sel[p.id];if(s!==undefined&&s<p.v.length)return s;const j=p.v.findIndex(x=>getQ(p,x)>0);return j<0?0:j};
 const inStock=p=>p.v.some(v=>getQ(p,v)>0);
 const href=p=>'#p/'+encodeURIComponent(p.id);
@@ -824,7 +828,14 @@ function renderShop(){
   $('#rcs').innerHTML=RR.map(p=>{const v=p.v[selv(p)];return `<a class="rc" href="${href(p)}"><span class="rt">${art(p,P.indexOf(p),'r')}</span><span>${esc(p.n)}<small>${!canPrice()?'登入看價格':px(p,v).now==null?'私訊報價':'NT$'+fmt(px(p,v).now)}</small></span></a>`}).join('');
   const cnt=c=>P.filter(p=>catOf(p,c)&&(!F.inst||inStock(p))).length;
   const cs=CATS.slice(1).filter(c=>cnt(c)||F.cat===c);$('#cats-sec').hidden=cs.length<2;
-  $('#tiles').innerHTML=cs.map(c=>{const ps=P.filter(p=>p.c===c&&(!F.inst||inStock(p))),rp=ps.find(p=>p.img||p.k||p.item)||ps[0];return `<button class="tile" data-act="tile" data-c="${esc(c)}"><span class="ta">${rp?art(rp,P.indexOf(rp),'t'):''}</span><span class="tt"><b>${esc(c)}</b><i>${ps.length} 項</i>${EN[c]?`<span>${EN[c]}</span>`:''}</span></button>`}).join('');
+  const tileArt=(c,ps,rp)=>{
+    const cv=CATCFG[c]&&CATCFG[c].cover;
+    if(cv&&okImg(cv))return `<img src="${esc(IMGW(cv,420))}" alt="" loading="lazy" decoding="async">`;
+    const im=[...new Set(P.filter(p=>p.c===c&&p.imgs.length).map(p=>p.imgs[0]))].slice(0,5);
+    if(im.length>=2){const k=Math.floor(Math.random()*im.length);return `<span class="ss">${im.map((u,i)=>`<img ${i===k?`src="${esc(IMGW(u,420))}" class="on"`:`data-src="${esc(IMGW(u,420))}"`} alt="" decoding="async">`).join('')}</span>`}
+    return rp?art(rp,P.indexOf(rp),'t'):'';
+  };
+  $('#tiles').innerHTML=cs.map(c=>{const ps=P.filter(p=>p.c===c&&(!F.inst||inStock(p))),rp=ps.find(p=>p.img||p.k||p.item)||ps[0];return `<button class="tile" data-act="tile" data-c="${esc(c)}"><span class="ta">${tileArt(c,ps,rp)}</span><span class="tt"><b>${esc(c)}</b><i>${ps.length} 項</i>${EN[c]?`<span>${EN[c]}</span>`:''}</span></button>`}).join('');
   const chips=['全部',...(P.some(p=>RARE.test(p.tag||'')&&inStock(p))?['珍稀少見']:[]),...cs];
   $('#cats').innerHTML=chips.map(c=>`<button class="chip${F.cat===c?' on':''}" data-act="cat" data-c="${esc(c)}" aria-pressed="${F.cat===c}">${esc(c)}<i>${cnt(c)}</i></button>`).join('');
   if(loadErr){$('#grid').innerHTML=`<p class="empty">${esc(loadErr)}</p>`;$('#upd').textContent='';return}
@@ -965,8 +976,8 @@ async function renderMember(){
   el.innerHTML='<p class="mute">訂單載入中…</p>';
   let mine=[];try{mine=await api.myOrders(u.uid)}catch(e){toast(String(e))}
   if(view()!=='member'||user!==u)return;
-  const spent=mine.filter(o=>!['待付款','已取消'].includes(o.status)).reduce((a,o)=>a+o.total,0)+(+u.spentAdj||0),vip=!!u.vip;
-  el.innerHTML=`<div class="mgrid"><div class="panel prof"><h2>${esc(u.name)}</h2><p class="mute">${esc(u.email)}（${u.via} 登入）</p><p class="small">${dt(u.since)} 加入會員</p><dl class="spec" style="margin:10px 0"><div><dt>手機</dt><dd>${esc(u.phone||'')}</dd></div><div><dt>收件地址</dt><dd>${esc(u.addr||'')}</dd></div></dl><div class="tier"><div class="tl"><span>${vip?'VIP 會員':'一般會員'}</span><span class="num">累積 NT$${fmt(spent)}</span></div><div class="bar"><i style="width:${Math.min(100,spent/VIP*100).toFixed(1)}%"></i></div><p class="mute small">${vip?'已經是 VIP：可以看到「私訊報價」魚種的價格、享 VIP 價，新到貨優先預購。':spent>=VIP?'累積消費已達 VIP 門檻，店家確認後會幫你升級。':`再消費 NT$${fmt(VIP-spent)} 升級 VIP：看得到私訊報價魚種的價格、享 VIP 價、優先預購。`}</p></div><div class="row"><button class="btn ghost" data-act="editme">修改姓名／地址</button><button class="btn ghost" data-act="out">登出</button></div></div><div class="orders"><h2>我的訂單</h2>${mine.length?mine.map(oc).join(''):'<p class="empty">還沒有訂單，去魚單逛逛吧。</p>'}</div></div>`;
+  const r=evalVip(mine,u.spentAdj),vip=vipOn(u),manual=u.vipMode==='manual';
+  el.innerHTML=`<div class="mgrid"><div class="panel prof"><h2>${esc(u.name)}</h2><p class="mute">${esc(u.email)}（${u.via} 登入）</p><p class="small">${dt(u.since)} 加入會員</p><dl class="spec" style="margin:10px 0"><div><dt>手機</dt><dd>${esc(u.phone||'')}</dd></div><div><dt>收件地址</dt><dd>${esc(u.addr||'')}</dd></div></dl><div class="tier"><div class="tl"><span>${vip?'VIP 會員':'一般會員'}</span><span class="num">${vip&&!manual?`本期 NT$${fmt(r.ps)} / ${fmt(KEEP)}`:`累積 NT$${fmt(r.cum)} / ${fmt(VIP)}`}</span></div><div class="bar"><i style="width:${Math.min(100,(vip&&!manual?r.ps/KEEP:r.cum/VIP)*100).toFixed(1)}%"></i></div><p class="mute small">${vip?`VIP 資格到期日：<b>${dt(u.vipUntil)}</b>。${manual?'':(r.ps>=KEEP?`本期消費已達標，到期後會自動續 ${VDAYS} 天。`:`到期前再消費 NT$${fmt(KEEP-r.ps)} 就會續約 ${VDAYS} 天；沒達標到期後 VIP 會取消。`)}VIP 可以看到「私訊報價」魚種的價格、享 VIP 價，新到貨優先預購。`:r.vip?'累積消費已達 VIP 門檻，店家確認後會幫你升級。':u.vip&&u.vipUntil?`你的 VIP 資格已在 ${dt(u.vipUntil)} 到期。重新累積消費 NT$${fmt(VIP)} 可以再升級（目前 NT$${fmt(r.cum)}）。`:`再消費 NT$${fmt(VIP-r.cum)} 升級 VIP：看得到私訊報價魚種的價格、享 VIP 價、優先預購。`}</p></div><div class="row"><button class="btn ghost" data-act="editme">修改姓名／地址</button><button class="btn ghost" data-act="out">登出</button></div></div><div class="orders"><h2>我的訂單</h2>${mine.length?mine.map(oc).join(''):'<p class="empty">還沒有訂單，去魚單逛逛吧。</p>'}</div></div>`;
 }
 /* ===== 店家後台 ===== */
 const ADM={tab:'orders'};
@@ -989,10 +1000,30 @@ async function renderAdmin(){
 /* ---- 訂單編輯、會員、優惠券 ---- */
 let OL=[],UL=[],CPL=[],CPE=null;
 const COUNTED=o=>!['待付款','已取消'].includes(o.status);
+function evalVip(orders,adj,now=Date.now()){
+  const os=orders.filter(COUNTED).sort((a,b)=>a.at-b.at),L=VDAYS*86400000;
+  let cum=+adj||0,vip=false,pE=0,ps=0,since=0;
+  const adv=t=>{while(vip&&pE<=t){if(ps>=KEEP){pE+=L;ps=0}else{vip=false;cum=0;ps=0}}};
+  if(cum>=VIP){vip=true;since=os.length?os[0].at:now;pE=since+L}
+  for(const o of os){adv(o.at);if(!vip){cum+=o.total;if(cum>=VIP){vip=true;since=o.at;pE=o.at+L;ps=0}}else ps+=o.total}
+  adv(now);
+  return{vip,since:vip?since:0,until:vip?pE:0,ps,cum:vip?VIP:cum};
+}
+async function syncVip(u,mine,notify){
+  const mode=u.vipMode||(u.vipLock?'off':'auto');
+  if(mode==='manual')return false;
+  if(mode==='off'){if(u.vip){await api.saveUser(u.uid,{vip:false},u.phone);u.vip=false;return true}return false}
+  const r=evalVip(mine,u.spentAdj);
+  if(r.vip===!!u.vip&&(r.until||0)===(+u.vipUntil||0)&&(r.since||0)===(+u.vipSince||0))return false;
+  const was=!!u.vip;
+  await api.saveUser(u.uid,{vip:r.vip,vipSince:r.since,vipUntil:r.until,vipMode:'auto'},u.phone);
+  Object.assign(u,{vip:r.vip,vipSince:r.since,vipUntil:r.until,vipMode:'auto'});
+  if(notify)toast(r.vip?(was?`${u.name} 的 VIP 已續約到 ${dt(r.until)}`:`${u.name} 累積達 NT$${fmt(VIP)}，已升級 VIP（到 ${dt(r.until)}）`):`${u.name} 的 VIP 資格已到期（年度消費未達 NT$${fmt(KEEP)}）`);
+  return true;
+}
 async function autoVip(uid){
   if(!uid||!api)return;
-  try{const u=await api.userDoc(uid);if(!u||u.vip||u.vipLock)return;const mine=await api.myOrders(uid),spent=mine.filter(COUNTED).reduce((a,o)=>a+o.total,0)+(+u.spentAdj||0);
-    if(spent>=VIP){await api.saveUser(uid,{vip:true},u.phone);toast(`${u.name} 累積達 NT$${fmt(VIP)}，已升級 VIP`)}}catch(e){}
+  try{const u=await api.userDoc(uid);if(!u)return;await syncVip(u,await api.myOrders(uid),true)}catch(e){}
 }
 const newOid=()=>{const d=new Date();return `SY${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'0')}`};
 const ymdv=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -1027,24 +1058,46 @@ async function openOrderEd(id,uid){
     $('#osv').disabled=true;
     try{await api.saveOrder(o2);closeModal();toast(isNew?'已補登訂單':'訂單已更新');await autoVip(u.uid);if(o.uid&&o.uid!==u.uid)await autoVip(o.uid);renderAdmin()}catch(x){er.textContent=String(x);$('#osv').disabled=false}};
 }
+async function openBackfill(uid){
+  const u=UL.find(x=>x.uid===uid);if(!u)return;
+  const recs=()=>OL.filter(o=>o.uid===uid&&o.manual).sort((a,b)=>b.at-a.at);
+  const draw=()=>{
+    openModal(`<h3>補登舊消費紀錄</h3><p class="mute small">${esc(u.name||'')}。把之前沒記到的消費一筆一筆補進來，要填消費日期，系統會用日期計算 VIP 升級日和每年續約。補完可以直接再新增下一筆。</p><div class="f ed"><div class="g2"><label>消費日期<input type="date" id="bd" value="${ymdv(Date.now())}"></label><label>金額（NT$）<input id="ba" inputmode="numeric" placeholder="例如 1500"></label></div><label>內容（選填）<input id="bn" placeholder="例如：蝦虎 2 隻"></label><p class="err" id="er" role="alert"></p><div class="row"><button type="button" class="btn" id="bs">新增這筆</button></div></div><h4 style="margin-top:18px">已補登的紀錄（${recs().length}）</h4>${recs().length?recs().map(o=>`<div class="arow mr"><div class="am"><b>${dt(o.at)}　NT$${fmt(o.total)}</b><span class="mute small">${esc((o.items&&o.items[0]&&o.items[0].n)||'')}</span></div><div class="ab"><button type="button" class="btn ghost sm bdel" data-id="${esc(o.id)}">刪除</button></div></div>`).join(''):'<p class="mute small">還沒有補登紀錄。</p>'}<div class="row" style="margin-top:14px"><button type="button" class="btn ghost" id="bback">回到會員資料</button></div>`,'wide');
+    $('#bback').onclick=()=>openMemberEd(uid);
+    $('#bs').onclick=async()=>{const er=$('#er'),amt=Number(String($('#ba').value).replace(/[,，\s]/g,'')),d=$('#bd').value;
+      if(!d){er.textContent='請選擇日期';return}if(!Number.isFinite(amt)||amt<=0){er.textContent='請填金額（大於 0 的數字）';return}
+      const nm=$('#bn').value.trim()||'補登消費',o={id:newOid(),uid,name:u.name||'',email:u.email||'',phone:u.phone||'',addr:u.addr||'',items:[{id:'',n:nm,s:'',p:amt,q:1}],ship:'補登',fee:0,disc:0,coupon:null,note:'補登舊消費',total:amt,status:'已完成',at:new Date(d+'T12:00:00').getTime(),manual:true};
+      $('#bs').disabled=true;try{await api.saveOrder(o);OL.unshift(o);await autoVip(uid);const fresh=await api.userDoc(uid);if(fresh)Object.assign(u,fresh);toast('已補登');draw()}catch(x){er.textContent=String(x);$('#bs').disabled=false}};
+    document.querySelectorAll('.bdel').forEach(b=>b.onclick=async()=>{if(!confirm('確定刪除這筆補登紀錄？'))return;try{await api.delOrder(b.dataset.id);OL=OL.filter(x=>x.id!==b.dataset.id);await autoVip(uid);const fresh=await api.userDoc(uid);if(fresh)Object.assign(u,fresh);draw()}catch(x){toast(String(x))}});
+  };
+  draw();
+}
 async function renderAdminMembers(){
   const el=$('#v-admin'),head=`<h2>店家後台</h2>${atabs()}`;
   el.innerHTML=head+'<p class="mute">會員載入中…</p>';
   let U=[],O=[];try{[U,O]=await Promise.all([api.allUsers(),api.allOrders()])}catch(e){toast(String(e))}
   if(view()!=='admin'||ADM.tab!=='members')return;
   UL=U;OL=O;
-  const sp=new Map();O.filter(COUNTED).forEach(o=>sp.set(o.uid,(sp.get(o.uid)||0)+o.total));
-  const tot=u=>(sp.get(u.uid)||0)+(+u.spentAdj||0);
-  let up=0;for(const u of U){if(!u.vip&&!u.vipLock&&tot(u)>=VIP){try{await api.saveUser(u.uid,{vip:true},u.phone);u.vip=true;up++}catch(e){}}}
-  if(up)toast(`${up} 位會員累積達標，已自動升級 VIP`);
-  U.sort((a,b)=>tot(b)-tot(a));
+  const byU=new Map();O.forEach(o=>{if(!byU.has(o.uid))byU.set(o.uid,[]);byU.get(o.uid).push(o)});
+  const EV=new Map();
+  let up=0;
+  for(const u of U){
+    const mode=u.vipMode||(u.vipLock?'off':'auto');
+    if(mode==='auto'){const r=evalVip(byU.get(u.uid)||[],u.spentAdj);
+      if(r.vip!==!!u.vip||(r.until||0)!==(+u.vipUntil||0)||(r.since||0)!==(+u.vipSince||0)){try{if(await syncVip(u,await api.myOrders(u.uid),false))up++}catch(e){}}}
+    else if(mode==='off'&&u.vip){try{if(await syncVip(u,[],false))up++}catch(e){}}
+    EV.set(u.uid,evalVip(byU.get(u.uid)||[],u.spentAdj));
+  }
+  if(up)toast(`已依消費自動更新 ${up} 位會員的 VIP 狀態`);
+  const tot=u=>{const r=EV.get(u.uid);return r.vip?r.ps:r.cum};
+  U.sort((a,b)=>(vipOn(b)-vipOn(a))||(EV.get(b.uid).cum-EV.get(a.uid).cum));
   const nz=t=>String(t||'').toLowerCase().replace(/[\s,，.。\-－]/g,'').replace(/臺/g,'台');
   const kd=u=>u.dev||'',ka=u=>nz(u.addr).length>=6?nz(u.addr):'',kn=u=>nz(u.name).length>=2?nz(u.name):'';
   const gp=k=>{const m=new Map();U.forEach(u=>{const x=k(u);if(x){if(!m.has(x))m.set(x,[]);m.get(x).push(u)}});return m};
   const GD=gp(kd),GA=gp(ka),GN=gp(kn);
   const flags=u=>{const f=[],add=(m,k,l)=>{const x=k(u),g=x&&m.get(x);if(g&&g.length>1)f.push(`${l}：${g.filter(y=>y!==u).map(y=>esc(y.name||y.email)).join('、')}`)};add(GD,kd,'同一裝置');add(GA,ka,'同地址');add(GN,kn,'同姓名');return f};
   const FL=new Map(U.map(u=>[u.uid,flags(u)])),nsus=[...FL.values()].filter(f=>f.length).length;
-  el.innerHTML=`${head}<div class="abar"><input type="search" id="aq" placeholder="搜尋姓名、手機、Email" aria-label="搜尋會員"><label class="opt" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="asus"> 只看疑似重複（${nsus}）</label></div><p class="mute small" style="margin-bottom:12px">共 ${U.length} 位會員，VIP ${U.filter(u=>u.vip).length} 位。「疑似重複」是同裝置、同地址或同姓名的帳號，家人同住也會被標出來，請自己判斷。累積消費 = 已付款／已出貨／已完成的訂單 + 你補登的過去消費；達 NT$${fmt(VIP)} 會自動升 VIP。</p><div id="alist">${U.length?U.map(u=>`<div class="arow mr" data-sus="${FL.get(u.uid).length?1:''}" data-name="${esc(((u.name||'')+' '+(u.phone||'')+' '+(u.email||'')).toLowerCase())}"><div class="am"><b>${esc(u.name||'')} ${u.vip?'<span class="stt s2">VIP</span>':''}${FL.get(u.uid).length?' <span class="stt s3">疑似重複</span>':''}</b><span class="mute small">${esc(u.phone||'（尚未填手機）')}　${esc(u.email||'')}</span><span class="small">累積 NT$${fmt(tot(u))}${u.note?`　${esc(u.note)}`:''}</span>${FL.get(u.uid).length?`<span class="small">${FL.get(u.uid).join('；')}</span>`:''}</div><div class="ab"><button class="btn ghost sm" data-act="medit" data-uid="${esc(u.uid)}">編輯資料</button><button class="btn ghost sm" data-act="onew" data-uid="${esc(u.uid)}">補登訂單</button></div></div>`).join(''):'<p class="empty">還沒有會員。</p>'}</div>`;
+  el.innerHTML=`${head}<div class="abar"><input type="search" id="aq" placeholder="搜尋姓名、手機、Email" aria-label="搜尋會員"><label class="opt" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="asus"> 只看疑似重複（${nsus}）</label></div><p class="mute small" style="margin-bottom:12px">共 ${U.length} 位會員，VIP ${U.filter(vipOn).length} 位。「疑似重複」是同裝置、同地址或同姓名的帳號，家人同住也會被標出來，請自己判斷。VIP 規則：累積消費（已付款／已出貨／已完成，含你補登的）達 NT$${fmt(VIP)} 升 VIP；之後每 ${VDAYS} 天要再消費 NT$${fmt(KEEP)} 才續約，沒達標到期就取消，要重新累積。</p><div id="alist">${U.length?U.map(u=>`<div class="arow mr" data-sus="${FL.get(u.uid).length?1:''}" data-name="${esc(((u.name||'')+' '+(u.phone||'')+' '+(u.email||'')).toLowerCase())}"><div class="am"><b>${esc(u.name||'')} ${vipOn(u)?'<span class="stt s2">VIP</span>':u.vip?'<span class="stt s3">VIP 已到期</span>':''}${FL.get(u.uid).length?' <span class="stt s3">疑似重複</span>':''}</b><span class="mute small">${esc(u.phone||'（尚未填手機）')}　${esc(u.email||'')}</span><span class="small">${vipOn(u)?`到期 ${dt(u.vipUntil)}　本期 NT$${fmt(tot(u))} / ${fmt(KEEP)}`:`累積 NT$${fmt(tot(u))} / ${fmt(VIP)}`}${u.note?`　${esc(u.note)}`:''}</span>${FL.get(u.uid).length?`<span class="small">${FL.get(u.uid).join('；')}</span>`:''}</div><div class="ab"><button class="btn ghost sm" data-act="medit" data-uid="${esc(u.uid)}">編輯資料</button><button class="btn ghost sm" data-act="onew" data-uid="${esc(u.uid)}">補登訂單</button></div></div>`).join(''):'<p class="empty">還沒有會員。</p>'}</div>`;
 }
 async function openMemberEd(uid){
   const u=UL.find(x=>x.uid===uid);if(!u)return;
@@ -1052,18 +1105,23 @@ async function openMemberEd(uid){
   openModal(`<h3>編輯會員</h3><p class="mute small">${esc(u.email||'')}（${esc(u.via||'')}）　${u.since?dt(u.since)+' 加入':''}</p><form class="f ed" id="mf2" novalidate>
 <div class="g2"><label>姓名<input name="n" value="${esc(u.name||'')}"></label><label>手機號碼<input name="ph" inputmode="tel" value="${esc(u.phone||'')}"></label></div>
 <label>收件地址<input name="ad" value="${esc(u.addr||'')}"></label>
-<div class="g2"><label>過去消費補登（NT$）<input name="adj" inputmode="numeric" value="${+u.spentAdj||0}"></label><label class="opt" style="align-self:end"><input type="checkbox" name="vip"${u.vip?' checked':''}><span>VIP 會員</span></label></div>
+<fieldset class="fs"><legend>VIP</legend><p class="small" style="margin:0">${(()=>{const r=evalVip(mine,u.spentAdj);return r.vip?`依消費計算：VIP，${dt(r.since)} 起，到期日 ${dt(r.until)}，本期已消費 NT$${fmt(r.ps)} / ${fmt(KEEP)}`:`依消費計算：還不是 VIP，累積 NT$${fmt(r.cum)} / ${fmt(VIP)}`})()}</p><div class="g2"><label>VIP 模式<select name="vm"><option value="auto"${(u.vipMode||(u.vipLock?'off':'auto'))==='auto'?' selected':''}>自動（依消費）</option><option value="manual"${u.vipMode==='manual'?' selected':''}>手動指定 VIP</option><option value="off"${(u.vipMode||(u.vipLock?'off':''))==='off'?' selected':''}>取消 VIP</option></select></label><label>手動 VIP 到期日<input type="date" name="vu" value="${u.vipMode==='manual'&&u.vipUntil?ymdv(u.vipUntil):''}"></label></div></fieldset>
+<label>無日期的舊消費總額（NT$，只算進升級門檻，不算每年續約）<input name="adj" inputmode="numeric" value="${+u.spentAdj||0}"></label>
 <label>店家備註（只有你看得到）<input name="note" value="${esc(u.note||'')}"></label>
-<p class="err" id="er" role="alert"></p><div class="row"><button class="btn" id="msv">儲存</button><button type="button" class="btn ghost" id="mon">補登訂單</button></div></form>
+<p class="err" id="er" role="alert"></p><div class="row"><button class="btn" id="msv">儲存</button><button type="button" class="btn ghost" id="mon">補登訂單</button><button type="button" class="btn ghost" id="mbf">補登舊消費紀錄</button></div></form>
 <h4 style="margin-top:18px">訂單（${mine.length}）</h4>${mine.length?mine.map(o=>`<div class="arow mr"><div class="am"><b>${esc(o.id)}</b><span class="mute small">${dt(o.at)}　${esc(o.status)}　NT$${fmt(o.total)}</span><span class="small">${(o.items||[]).map(x=>`${esc(x.n)} ${esc(x.s)}×${Number(x.q)}`).join('、')}</span></div><div class="ab"><button type="button" class="btn ghost sm moe" data-id="${esc(o.id)}">編輯</button></div></div>`).join(''):'<p class="mute small">還沒有訂單（或不在最近 500 筆內）。</p>'}`,'wide');
   const f=$('#mf2');
   $('#mon').onclick=()=>openOrderEd(null,uid);
+  $('#mbf').onclick=()=>openBackfill(uid);
   document.querySelectorAll('.moe').forEach(b=>b.onclick=()=>openOrderEd(b.dataset.id));
   f.onsubmit=async e=>{e.preventDefault();const er=$('#er');er.textContent='';
     const n=f.n.value.trim(),ph=normPhone(f.ph.value),adj=Number(String(f.adj.value).replace(/[,，\s]/g,''))||0;
     if(!n){er.textContent='請填姓名';return}if(ph&&!okPhone(ph)){er.textContent='手機號碼格式不正確（例如 0912345678）';return}
+    const vm=f.vm.value;let vipPatch={vipMode:vm};
+    if(vm==='manual'){if(!f.vu.value){er.textContent='手動 VIP 請填到期日';return}vipPatch={vipMode:'manual',vip:true,vipSince:u.vipSince||Date.now(),vipUntil:new Date(f.vu.value+'T23:59:59').getTime()}}
+    else if(vm==='off')vipPatch={vipMode:'off',vip:false};
     $('#msv').disabled=true;
-    try{await api.saveUser(uid,{name:n,phone:ph,addr:f.ad.value.trim(),spentAdj:adj,vip:f.vip.checked,vipLock:f.vip.checked?false:(u.vip?true:!!u.vipLock),note:f.note.value.trim()},u.phone);closeModal();toast('會員資料已更新');await autoVip(uid);renderAdmin()}catch(x){er.textContent=String(x);$('#msv').disabled=false}};
+    try{await api.saveUser(uid,{name:n,phone:ph,addr:f.ad.value.trim(),spentAdj:adj,...vipPatch,note:f.note.value.trim()},u.phone);closeModal();toast('會員資料已更新');if(vm==='auto')await autoVip(uid);renderAdmin()}catch(x){er.textContent=String(x);$('#msv').disabled=false}};
 }
 async function renderAdminCoupons(){
   const el=$('#v-admin'),head=`<h2>店家後台</h2>${atabs()}`;
@@ -1088,15 +1146,27 @@ async function saveCouponForm(){
   try{await api.saveCoupon(c);CPE=null;toast('優惠券已儲存');renderAdminCoupons()}catch(x){er.textContent=String(x)}
 }
 
+/* ---- 類別封面 ---- */
+function openCatCfg(){
+  if(!AM)return;
+  const cats=[...new Set(AM.map(p=>p.c))],cfg=JSON.parse(JSON.stringify(ACATS||{}));
+  openModal(`<h3>類別封面</h3><p class="mute small">每個類別可以「自動輪播」（慢速輪流顯示該類別各魚種的第一張照片），或「指定封面」從該類別的照片裡選一張固定顯示。</p><form class="f ed" id="ccf" novalidate>${cats.map((c,i)=>{const im=[...new Set(AM.filter(p=>p.c===c).flatMap(p=>p.imgs||[]))].slice(0,24),cur=cfg[c]&&cfg[c].cover||'';return `<fieldset class="fs" data-c="${esc(c)}"><legend>${esc(c)}</legend><div class="chk"><label><input type="radio" name="m${i}" value="auto"${cur?'':' checked'}> 自動輪播</label><label><input type="radio" name="m${i}" value="pick"${cur?' checked':''}> 指定封面</label></div>${im.length?`<div class="cpk">${im.map(u=>`<button type="button" class="cp${u===cur?' sel':''}" data-u="${esc(u)}"><img src="${esc(IMGW(u,200))}" alt="" loading="lazy"></button>`).join('')}</div>`:'<p class="mute small">這個類別還沒有照片。</p>'}</fieldset>`}).join('')}<p class="err" id="er" role="alert"></p><button class="btn wide" id="ccs">儲存</button></form>`,'wide');
+  const f=$('#ccf');
+  f.addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;const fs=b.closest('fieldset');fs.querySelectorAll('.cp').forEach(x=>x.classList.toggle('sel',x===b));fs.querySelector('input[value=pick]').checked=true});
+  f.onsubmit=async e=>{e.preventDefault();const out={};f.querySelectorAll('fieldset').forEach(fs=>{const pick=fs.querySelector('input[value=pick]').checked,sel=fs.querySelector('.cp.sel');if(pick&&sel)out[fs.dataset.c]={cover:sel.dataset.u}});
+    $('#ccs').disabled=true;try{await saveItems(AM,out);closeModal();toast('類別封面已儲存');renderAdmin()}catch(x){$('#er').textContent=String(x);$('#ccs').disabled=false}};
+}
+
 /* ---- 商品管理 ---- */
 async function loadMaster(force){
   if(AM&&!force)return AM;
-  try{const m=await api.catMaster();AM=m&&Array.isArray(m.items)?m.items.map(normP):null}catch(e){toast(String(e))}
+  try{const m=await api.catMaster();AM=m&&Array.isArray(m.items)?m.items.map(normP):null;ACATS=(m&&m.cats)||{}}catch(e){toast(String(e))}
   return AM;
 }
-async function saveItems(items){
-  const clean=JSON.parse(JSON.stringify(items.map(normP))),rev=await api.catSave(clean);
-  AM=clean;applyCatalog(clean);store(CCK,{rev,items:pubItems(clean)});catReady=true;renderShop();renderCart();
+async function saveItems(items,cats){
+  if(cats)ACATS=cats;
+  const clean=JSON.parse(JSON.stringify(items.map(normP))),rev=await api.catSave(clean,ACATS);
+  AM=clean;applyCatalog(clean,ACATS);store(CCK,{rev,items:pubItems(clean),cats:ACATS});catReady=true;renderShop();renderCart();
 }
 async function renderAdminItems(){
   const el=$('#v-admin'),head=`<h2>店家後台</h2>${atabs()}`;
@@ -1113,15 +1183,16 @@ async function renderAdminItems(){
   const secs=[['on','上架中・有貨',AM.filter(p=>p.status!=='draft'&&!sold(p))],['sold','已售完',AM.filter(p=>p.status!=='draft'&&sold(p))],['draft','準備中（只有你看得到）',AM.filter(p=>p.status==='draft')]];
   const O=ADM.open||(ADM.open={});
   const secH=([k,t,ps])=>{if(!ps.length)return '';const cs=[...new Set(ps.map(p=>p.c))];return `<details class="asec" data-k="${k}"${O[k]===false?'':' open'}><summary>${t}<em class="mute small" style="margin-left:auto;margin-right:8px;font-style:normal">${ps.length} 項</em></summary>${cs.map(c=>{const cp=ps.filter(p=>p.c===c),kk=k+'|'+c;return `<details class="acat" data-k="${esc(kk)}"${O[kk]?' open':''}><summary>${esc(c)}<em>${cp.length} 項</em></summary>${cp.map(rowH).join('')}</details>`}).join('')}</details>`};
-  el.innerHTML=`${head}<div class="row" style="margin:6px 0 14px"><button class="btn" data-act="newp">新增商品</button><button class="btn ghost" data-act="csvout">匯出 CSV 備份</button>${csvBtn}</div><div class="abar"><input type="search" id="aq" placeholder="搜尋商品名稱或分類" aria-label="搜尋商品"><button class="btn ghost sm" data-act="aopen">全部展開</button><button class="btn ghost sm" data-act="aclose">全部收合</button></div><p class="mute small" style="margin-bottom:12px">共 ${AM.length} 項。點分類展開；「售完」會把庫存全部設成 0，「補貨」會恢復成售完前的數量。</p><div id="alist">${secs.map(secH).join('')}</div>`;
+  el.innerHTML=`${head}<div class="row" style="margin:6px 0 14px"><button class="btn" data-act="newp">新增商品</button><button class="btn ghost" data-act="csvout">匯出 CSV 備份</button>${csvBtn}<button class="btn ghost" data-act="catcfg">類別封面</button></div><div class="abar"><input type="search" id="aq" placeholder="搜尋商品名稱或分類" aria-label="搜尋商品"><button class="btn ghost sm" data-act="aopen">全部展開</button><button class="btn ghost sm" data-act="aclose">全部收合</button></div><p class="mute small" style="margin-bottom:12px">共 ${AM.length} 項。點分類展開；「售完」會把庫存全部設成 0，「補貨」會恢復成售完前的數量。</p><div id="alist">${secs.map(secH).join('')}</div>`;
 }
 const vrow=x=>`<div class="vr"><input name="vs" placeholder="規格（例如 5～6cm、公）" value="${esc(x.s)}" aria-label="規格"><input name="vp" inputmode="numeric" placeholder="價格" value="${x.p==null?'':x.p}" aria-label="價格（留空＝私訊報價）"><input name="vsp" inputmode="numeric" placeholder="特價" value="${x.sp==null?'':x.sp}" aria-label="特價（選填）"><input name="vvp" inputmode="numeric" placeholder="VIP價" value="${x.vp==null?'':x.vp}" aria-label="VIP價（選填）"><input name="vq" inputmode="numeric" placeholder="庫存" value="${x.q}" aria-label="庫存"><button type="button" class="x" data-act="delv" aria-label="刪除這個規格">×</button></div>`;
 const tl=ms=>{if(!ms)return'';const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 function editorHtml(p){
-  const cats=[...new Set((AM||[]).map(x=>x.c))],tg=p.tag||'',n=ED.isNew;
+  const cats=[...new Set((AM||[]).map(x=>x.c))],tg=p.tag||'',n=ED.isNew,curc=(n&&!p.c)?(cats[0]||'__new'):(cats.includes(p.c)?p.c:'__new');
   return `<h3>${n?'新增商品':'編輯商品'}</h3><form class="f ed" id="ed" novalidate>
 <div class="g2"><label>名稱<input name="n" value="${esc(p.n===p.id&&n?'':p.n)}" autocomplete="off"></label><label>學名（選填）<input name="sci" value="${esc(p.sci)}"></label></div>
-<div class="g2"><label>分類<input name="c" list="catl" value="${esc(n&&!p.c?'':p.c)}" placeholder="例如：蝦虎"><datalist id="catl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label><label>單位<input name="u" value="${esc(p.u)}" placeholder="隻 / 包 / 瓶 / 份"></label></div>
+<div class="g2"><label>分類<select name="csel">${cats.map(c=>`<option value="${esc(c)}"${c===curc?' selected':''}>${esc(c)}</option>`).join('')}<option value="__new"${curc==='__new'?' selected':''}>＋ 新增類別…</option></select></label><label>單位<input name="u" value="${esc(p.u)}" placeholder="隻 / 包 / 瓶 / 份"></label></div>
+<label id="cnw"${curc==='__new'?'':' hidden'}>新類別名稱<input name="cnew" placeholder="例如：蝦虎"></label>
 <fieldset class="fs"><legend>規格、價格與庫存</legend><div id="vrows">${p.v.map(vrow).join('')}</div><div><button type="button" class="btn ghost sm" data-act="addv">+ 新增規格</button></div><p class="mute small">只有一種規格就留一列。價格留空＝「私訊報價」。特價會顯示原價劃線＋特價。VIP價只有 VIP 會員看得到；價格留空但有填 VIP價時，一般人看到「私訊報價」，VIP 會直接看到價格。庫存 0 會顯示「已售完」。</p></fieldset>
 <fieldset class="fs"><legend>促銷設定（選填）</legend><div class="g2"><label>特價截止時間<input type="datetime-local" name="saleEnd" value="${tl(p.saleEnd)}"></label><label>同款買幾隻免運<input name="fsN" inputmode="numeric" value="${p.fsN||''}" placeholder="例如 3"></label></div><p class="mute small">特價截止時間不填＝特價一直有效。「同款買幾隻免運」：客人買同一種魚達到這個數量，宅配運費就免掉。</p></fieldset>
 <label>簡短說明（顯示在魚單上）<input name="note" value="${esc(p.note)}" placeholder="例如：已出紋。"></label>
@@ -1164,7 +1235,7 @@ async function saveEditor(e){
   if(ED.isNew){if(!id)id='N'+Date.now().toString(36).toUpperCase();if(!/^[\w-]+$/.test(id)){er.textContent='編號只能用英文、數字、- 和 _';return}if((AM||[]).some(x=>String(x.id)===id)){er.textContent='這個編號已經有了，請換一個';return}}
   const tg=(ED.base.tag||'').split(/[、,，\s]+/).filter(t=>t&&!/珍稀|少見|新到/.test(t));if(f.t1.checked)tg.push('珍稀');if(f.t2.checked)tg.push('少見');
   const wasDraft=!ED.isNew&&ED.base.status==='draft',st=f.status.value;
-  const np={...ED.base,id,n,sci:f.sci.value.trim(),c:f.c.value.trim()||'其他',u:f.u.value.trim()||'隻',note:f.note.value.trim(),temp:f.temp.value.trim(),minQty:f.minQty.value.trim(),food:f.food.value.trim(),remark:f.remark.value.trim(),video:vd,saleEnd:f.saleEnd.value?new Date(f.saleEnd.value).getTime():0,fsN:parseInt(f.fsN.value,10)||0,tag:tg.join('、'),status:st,imgs:[...ED.pics],v,at:(ED.isNew||(f.bump&&f.bump.checked)||(wasDraft&&st==='on'))?Date.now():(ED.base.at||0)};
+  const np={...ED.base,id,n,sci:f.sci.value.trim(),c:(f.csel.value==='__new'?f.cnew.value.trim():f.csel.value)||'其他',u:f.u.value.trim()||'隻',note:f.note.value.trim(),temp:f.temp.value.trim(),minQty:f.minQty.value.trim(),food:f.food.value.trim(),remark:f.remark.value.trim(),video:vd,saleEnd:f.saleEnd.value?new Date(f.saleEnd.value).getTime():0,fsN:parseInt(f.fsN.value,10)||0,tag:tg.join('、'),status:st,imgs:[...ED.pics],v,at:(ED.isNew||(f.bump&&f.bump.checked)||(wasDraft&&st==='on'))?Date.now():(ED.base.at||0)};
   delete np.img;
   const list=[...(AM||[])],k=list.findIndex(x=>String(x.id)===String(id));if(k>=0)list[k]=np;else list.unshift(np);
   $('#eds').disabled=true;
@@ -1277,6 +1348,7 @@ document.addEventListener('click',e=>{
   else if(a==='inc'||a==='dec'){const x=lines().find(y=>y.i===+b.dataset.i);if(!x)return;const c=cart[x.i];if(a==='inc'){if(c.q>=x.max){toast(`庫存只剩 ${x.max} ${x.p.u||'隻'}`);return}c.q++}else if(c.q>1)c.q--;else cart.splice(x.i,1);saveCart();renderCart()}
   else if(a==='rm'){cart.splice(+b.dataset.i,1);saveCart();renderCart()}
   else if(a==='shut')closeCart();
+  else if(a==='catcfg')openCatCfg();
   else if(a==='ocancel'){if(confirm('確定要取消這筆訂單嗎？（還沒付款才能自己取消）'))api.cancelMine(b.dataset.id).then(()=>{toast('訂單已取消');renderMember()},x=>toast(String(x)))}
   else if(a==='oedit')openOrderEd(b.dataset.id);
   else if(a==='onew')openOrderEd(null,b.dataset.uid||'');
@@ -1322,6 +1394,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset.act==='st'){try{await api.setStatus(t.dataset.id,t.value);toast(`${t.dataset.id} 已改成「${t.value}」`);const oo=OL.find(y=>y.id===t.dataset.id);if(oo)autoVip(oo.uid)}catch(x){toast(String(x))}renderAdmin()}
+  else if(t.name==='csel'){const w=$('#cnw');if(w){w.hidden=t.value!=='__new';if(!w.hidden)w.querySelector('input').focus()}}
   else if(t.id==='prevsel')setPrev(t.value);
   else if(t.id==='asus'){document.querySelectorAll('#alist .arow').forEach(r=>{r.hidden=t.checked&&!r.dataset.sus})}
   else if(t.name==='ship'){ship=t.value;renderCart()}
@@ -1351,6 +1424,11 @@ document.addEventListener('keydown',e=>{
   if(!$('#lb').hidden){if(e.key==='Escape')closeLB();else if(e.key==='ArrowLeft')stepLB(-1);else if(e.key==='ArrowRight')stepLB(1);return}
   if(e.key!=='Escape')return;if(!$('#modal').hidden)closeModal();else if(!$('#cart').hidden)closeCart();
 });
+setInterval(()=>{
+  if(document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  document.querySelectorAll('.ss').forEach(ss=>{const im=[...ss.children];if(im.length<2)return;const i=im.findIndex(x=>x.classList.contains('on')),n=im[(i+1)%im.length];
+    if(!n.src&&n.dataset.src){n.onload=()=>{im[i].classList.remove('on');n.classList.add('on')};n.src=n.dataset.src}else{im[i].classList.remove('on');n.classList.add('on')}});
+},5000);
 window.addEventListener('hashchange',route);
 
 /* ===== 啟動 ===== */
@@ -1367,10 +1445,10 @@ const apiReady=(async()=>{const a=LIVE?await fireApi():mockApi();api=a;a.onUser(
 apiReady.catch(()=>toast('會員系統載入失敗，請重新整理頁面'));
 (async()=>{
   const cache=LIVE?load(CCK):null;let rev=0;
-  if(cache&&Array.isArray(cache.items)&&cache.items.length){applyCatalog(cache.items);rev=cache.rev||0;catReady=true;renderShop();renderCart();if(view()==='item')renderItem()}
+  if(cache&&Array.isArray(cache.items)&&cache.items.length){applyCatalog(cache.items,cache.cats);rev=cache.rev||0;catReady=true;renderShop();renderCart();if(view()==='item')renderItem()}
   try{
     const ap=await apiReady,d=await ap.catPublic();
-    if(d&&Array.isArray(d.items)){if(!catReady||d.rev!==rev){applyCatalog(d.items);store(CCK,{rev:d.rev,items:d.items})}loadErr=''}
+    if(d&&Array.isArray(d.items)){if(!catReady||d.rev!==rev){applyCatalog(d.items,d.cats);store(CCK,{rev:d.rev,items:d.items,cats:d.cats||{}})}loadErr=''}
     else if(!catReady){const raw=CFG.sheetCsv?fromCsv(await (await fetch(CFG.sheetCsv,{cache:'no-store'})).text()):SAMPLE;applyCatalog(raw);if(!P.length)loadErr='魚單是空的，請到後台新增商品。'}
   }catch(e){if(!catReady){applyCatalog([]);loadErr='魚單載入失敗，請稍後重新整理。'}}
   catReady=true;renderShop();renderCart();if(view()==='item')renderItem();
