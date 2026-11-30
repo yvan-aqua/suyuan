@@ -217,17 +217,17 @@ th.num,td.num{text-align:right}
 .strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,250px);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:thin}
 .strip>.card{scroll-snap-align:start}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.tile{position:relative;display:block;aspect-ratio:1/1;padding:0;border:0;border-radius:20px;overflow:hidden;background:var(--bg);color:var(--ink);text-align:left;cursor:pointer}
-.tile .ta{position:absolute;left:6%;right:6%;top:8%;height:62%;display:grid;place-items:center}
-.tile .ta svg,.tile .ta img{width:100%;height:100%;object-fit:contain;transition:transform .5s ease}
-.tile:hover .ta svg,.tile:hover .ta img{transform:translateX(-4px) scale(1.03)}
-.tile .tt{position:absolute;left:18px;right:18px;bottom:16px;display:grid;gap:2px}
-.tile b{font-size:21px;letter-spacing:.04em}
-.tile .tt span{font:500 11px/1.3 "Jost",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
-.tile i{position:absolute;top:14px;right:16px;font-style:normal;font-size:13px;color:var(--mute)}
+.tile{display:grid;gap:10px;align-content:start;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.tile .ta{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--art)}
+.tile .ta svg,.tile .ta img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.tile:hover .ta svg,.tile:hover .ta img{transform:scale(1.04)}
+.tile .tt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 10px}
+.tile b{font-size:19px;letter-spacing:.04em;font-weight:500}
+.tile .tt span{grid-column:1/-1;font:500 11px/1.3 "Jost",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+.tile i{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
 .list{border-top:1px solid var(--line)}
 .rowi{display:grid;grid-template-columns:92px minmax(0,1fr) auto;grid-template-areas:"th ri rp";gap:6px 22px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
-.th{grid-area:th;position:relative;aspect-ratio:5/4;border-radius:14px;overflow:hidden;background:var(--art);display:grid;place-items:center}
+.th{grid-area:th;position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--art);display:grid;place-items:center}
 .th svg,.th>img{width:100%;height:100%;object-fit:cover}
 .th .ph{width:40%;height:auto;opacity:.3}
 .th .flag{top:6px;left:6px;font-size:11px;padding:4px 7px}
@@ -260,7 +260,7 @@ th.num,td.num{text-align:right}
 .copy{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 .copy .en2{font:500 10.5px/1 "Jost",sans-serif;letter-spacing:.28em;margin-left:6px}
 @media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.steps4{grid-template-columns:repeat(2,minmax(0,1fr))}.st:nth-child(2)::after{display:none}.foot>.fbrand{flex-basis:100%}}
-@media(max-width:600px){.wm{height:24px}.en{font-size:8.5px;padding-left:9px;letter-spacing:.26em}.hero .kick{font-size:10.5px;letter-spacing:.16em}.arrows{display:none}.strip{grid-auto-columns:62vw;gap:14px}.tiles{gap:12px}.tile{border-radius:16px}.tile b{font-size:18px}.tile .tt{left:14px;bottom:12px}.tile i{top:10px;right:12px;font-size:12px}.rowi{grid-template-columns:76px minmax(0,1fr);grid-template-areas:"th ri" "th rp";gap:4px 14px;align-items:start;padding:14px 0}.rp{justify-content:space-between;gap:10px}.rp .price{text-align:left;min-width:0}.ri .nt{font-size:12.5px}.steps4{grid-template-columns:minmax(0,1fr);gap:26px}.st{padding-left:62px}.st .ico{position:absolute;left:0;top:0}.st::after,.st:nth-child(2)::after{display:block;top:52px;bottom:-22px;left:22px;right:auto;width:1px;height:auto}.st:last-child::after{display:none}.foot>div{flex-basis:40%}}
+@media(max-width:600px){.wm{height:24px}.en{font-size:8.5px;padding-left:9px;letter-spacing:.26em}.hero .kick{font-size:10.5px;letter-spacing:.16em}.arrows{display:none}.strip{grid-auto-columns:62vw;gap:14px}.tiles{gap:12px}.tile .ta{border-radius:14px}.tile b{font-size:17px}.tile i{font-size:12px}.rowi{grid-template-columns:76px minmax(0,1fr);grid-template-areas:"th ri" "th rp";gap:4px 14px;align-items:start;padding:14px 0}.rp{justify-content:space-between;gap:10px}.rp .price{text-align:left;min-width:0}.ri .nt{font-size:12.5px}.steps4{grid-template-columns:minmax(0,1fr);gap:26px}.st{padding-left:62px}.st .ico{position:absolute;left:0;top:0}.st::after,.st:nth-child(2)::after{display:block;top:52px;bottom:-22px;left:22px;right:auto;width:1px;height:auto}.st:last-child::after{display:none}.foot>div{flex-basis:40%}}
 @media(prefers-reduced-motion:reduce){.tile .ta svg,.tile .ta img{transition:none}.toast,.art svg,.art>img,.add,.sw input,.sw input::before{transition:none}.card:hover .art svg,.card:hover .art>img{transform:none}}
 @media(min-width:860px){html{scroll-padding-top:80px}.nav{order:0;width:auto;flex:1}.nav a{padding:20px 0}.nav a.on::after{bottom:10px}.mgrid{grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start}.prof{position:sticky;top:96px}}
 @media(max-width:600px){.top{column-gap:10px}.brand{min-height:58px;gap:9px}#who{display:none}.hero{grid-template-columns:minmax(0,1fr);gap:22px}.logo{height:190px;justify-self:center}.hero h1{font-size:26px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 14px}.art{border-radius:14px}.flag{top:8px;left:8px;font-size:12px;padding:5px 8px}.cb{padding-top:12px;gap:6px}.card h3{font-size:16.5px}.sci{font-size:12px;margin-top:-4px}.nt{font-size:13px}.v{padding:0 10px;font-size:13px}.price{font-size:19px}.price small{font-size:12px}.add{width:40px;height:40px}.ask{font-size:14px}.cols{gap:26px}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:16px;border:0;padding:4px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left;flex:none}}
@@ -329,6 +329,21 @@ a.art,a.th{text-decoration:none;color:inherit}
 .ai{display:flex;align-items:center;gap:12px;text-align:left}
 .ath{flex:none;width:56px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--art);display:grid;place-items:center}
 .ath img,.ath svg{width:100%;height:100%;object-fit:cover;display:block}
+.asec{margin:0 0 14px;border:1px solid var(--line);border-radius:16px;padding:0 16px}
+.asec>summary,.acat>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+.asec>summary::-webkit-details-marker,.acat>summary::-webkit-details-marker{display:none}
+.asec>summary{font-size:17px;font-weight:500}
+.asec>summary::after,.acat>summary::after{content:"＋";color:var(--mute);font-size:15px}
+.asec[open]>summary::after,.acat[open]>summary::after{content:"－"}
+.acat{border-top:1px solid var(--line)}
+.acat>summary{font-size:15.5px}
+.acat>summary em{font-style:normal;color:var(--mute);font-size:13.5px;margin-left:auto;margin-right:8px}
+.arow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.arow .am{min-width:0;display:grid;gap:2px}
+.arow .am b{font-weight:500;font-size:15.5px}
+.arow .ab{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.abar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.abar input[type=search]{flex:1 1 200px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
 .btn.sm{min-height:38px;padding:0 15px;font-size:14.5px;border-radius:10px}
 .mbox.wide{width:min(720px,100%)}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -728,7 +743,7 @@ function renderShop(){
   $('#rcs').innerHTML=RR.map(p=>{const v=p.v[selv(p)];return `<a class="rc" href="${href(p)}"><span class="rt">${art(p,P.indexOf(p),'r')}</span><span>${esc(p.n)}<small>${v.p==null?'私訊報價':'NT$'+fmt(v.p)}</small></span></a>`}).join('');
   const cnt=c=>P.filter(p=>catOf(p,c)&&(!F.inst||inStock(p))).length;
   const cs=CATS.slice(1).filter(c=>cnt(c)||F.cat===c);$('#cats-sec').hidden=cs.length<2;
-  $('#tiles').innerHTML=cs.map(c=>{const ps=P.filter(p=>p.c===c&&(!F.inst||inStock(p))),rp=ps.find(p=>p.img||p.k||p.item)||ps[0];return `<button class="tile" data-act="tile" data-c="${esc(c)}"><span class="ta">${rp?art(rp,P.indexOf(rp),'t'):''}</span><i>${ps.length} 項</i><span class="tt"><b>${esc(c)}</b>${EN[c]?`<span>${EN[c]}</span>`:''}</span></button>`}).join('');
+  $('#tiles').innerHTML=cs.map(c=>{const ps=P.filter(p=>p.c===c&&(!F.inst||inStock(p))),rp=ps.find(p=>p.img||p.k||p.item)||ps[0];return `<button class="tile" data-act="tile" data-c="${esc(c)}"><span class="ta">${rp?art(rp,P.indexOf(rp),'t'):''}</span><span class="tt"><b>${esc(c)}</b><i>${ps.length} 項</i>${EN[c]?`<span>${EN[c]}</span>`:''}</span></button>`}).join('');
   const chips=['全部',...(P.some(p=>RARE.test(p.tag||'')&&inStock(p))?['珍稀少見']:[]),...cs];
   $('#cats').innerHTML=chips.map(c=>`<button class="chip${F.cat===c?' on':''}" data-act="cat" data-c="${esc(c)}" aria-pressed="${F.cat===c}">${esc(c)}<i>${cnt(c)}</i></button>`).join('');
   if(loadErr){$('#grid').innerHTML=`<p class="empty">${esc(loadErr)}</p>`;$('#upd').textContent='';return}
@@ -843,7 +858,12 @@ async function renderAdminItems(){
     el.innerHTML=`${head}<div class="panel gate"><h2>建立商品資料庫</h2><p class="mute">目前網站顯示的魚單（${P.length} 項）還沒有存進資料庫。按下去之後，這些商品就能在後台編輯、上架和下架。</p><div class="row"><button class="btn" data-act="seedcat">匯入目前魚單（${P.length} 項）</button>${csvBtn}<button class="btn ghost" data-act="newp">直接新增第一個商品</button></div></div>`;return;
   }
   const price=p=>{const ps=p.v.map(x=>x.p).filter(x=>x!=null);return ps.length?(Math.min(...ps)===Math.max(...ps)?'NT$'+fmt(ps[0]):`NT$${fmt(Math.min(...ps))}～${fmt(Math.max(...ps))}`):'私訊報價'};
-  el.innerHTML=`${head}<div class="row" style="margin:6px 0 18px"><button class="btn" data-act="newp">新增商品</button><button class="btn ghost" data-act="csvout">匯出 CSV 備份</button>${csvBtn}</div><p class="mute small" style="margin-bottom:12px">共 ${AM.length} 項，上架中 ${AM.filter(p=>p.status!=='draft').length} 項。庫存 0 的商品在網站上會顯示「已售完」且不顯示價格。</p><div class="scroll"><table class="stack"><thead><tr><th>商品</th><th>價格</th><th>庫存</th><th>狀態</th><th>操作</th></tr></thead><tbody>${AM.map((p,i)=>`<tr><td data-l="商品"><div class="ai"><span class="ath">${art(p,i,'a')}</span><span>${esc(p.n)}<br><span class="mute small">${esc(p.c)}${p.sci?' · '+esc(p.sci):''}</span></span></div></td><td data-l="價格"><div>${price(p)}</div></td><td data-l="庫存"><div>${p.v.reduce((a,x)=>a+x.q,0)} ${esc(p.u)}</div></td><td data-l="狀態"><div><span class="stt ${p.status==='draft'?'s3':'s2'}">${p.status==='draft'?'準備中':'上架中'}</span></div></td><td data-l="操作"><div class="row"><button class="btn ghost sm" data-act="editp" data-id="${esc(p.id)}">編輯</button><button class="btn ghost sm" data-act="togp" data-id="${esc(p.id)}">${p.status==='draft'?'上架':'下架'}</button><a class="btn ghost sm" href="${href(p)}">預覽</a></div></td></tr>`).join('')}</tbody></table></div>`;
+  const sold=p=>p.v.reduce((x,y)=>x+y.q,0)<=0;
+  const rowH=p=>{const i=AM.indexOf(p),dr=p.status==='draft',so=sold(p);return `<div class="arow" data-name="${esc((p.n+' '+p.sci+' '+p.c).toLowerCase())}"><span class="ath">${art(p,i,'a')}</span><div class="am"><b>${esc(p.n)}</b><span class="mute small">${price(p)} · 庫存 ${p.v.reduce((x,y)=>x+y.q,0)} ${esc(p.u)}${p.sci?' · '+esc(p.sci):''}</span></div><div class="ab"><button class="btn ghost sm" data-act="editp" data-id="${esc(p.id)}">編輯</button>${dr?'':so?`<button class="btn sm" data-act="restp" data-id="${esc(p.id)}">補貨</button>`:`<button class="btn ghost sm" data-act="soldp" data-id="${esc(p.id)}">售完</button>`}<button class="btn ghost sm" data-act="togp" data-id="${esc(p.id)}">${dr?'上架':'下架'}</button><a class="btn ghost sm" href="${href(p)}">預覽</a></div></div>`};
+  const secs=[['on','上架中・有貨',AM.filter(p=>p.status!=='draft'&&!sold(p))],['sold','已售完',AM.filter(p=>p.status!=='draft'&&sold(p))],['draft','準備中（只有你看得到）',AM.filter(p=>p.status==='draft')]];
+  const O=ADM.open||(ADM.open={});
+  const secH=([k,t,ps])=>{if(!ps.length)return '';const cs=[...new Set(ps.map(p=>p.c))];return `<details class="asec" data-k="${k}"${O[k]===false?'':' open'}><summary>${t}<em class="mute small" style="margin-left:auto;margin-right:8px;font-style:normal">${ps.length} 項</em></summary>${cs.map(c=>{const cp=ps.filter(p=>p.c===c),kk=k+'|'+c;return `<details class="acat" data-k="${esc(kk)}"${O[kk]?' open':''}><summary>${esc(c)}<em>${cp.length} 項</em></summary>${cp.map(rowH).join('')}</details>`}).join('')}</details>`};
+  el.innerHTML=`${head}<div class="row" style="margin:6px 0 14px"><button class="btn" data-act="newp">新增商品</button><button class="btn ghost" data-act="csvout">匯出 CSV 備份</button>${csvBtn}</div><div class="abar"><input type="search" id="aq" placeholder="搜尋商品名稱或分類" aria-label="搜尋商品"><button class="btn ghost sm" data-act="aopen">全部展開</button><button class="btn ghost sm" data-act="aclose">全部收合</button></div><p class="mute small" style="margin-bottom:12px">共 ${AM.length} 項。點分類展開；「售完」會把庫存全部設成 0，「補貨」會恢復成售完前的數量。</p><div id="alist">${secs.map(secH).join('')}</div>`;
 }
 const vrow=x=>`<div class="vr"><input name="vs" placeholder="規格（例如 5～6cm、公）" value="${esc(x.s)}" aria-label="規格"><input name="vp" inputmode="numeric" placeholder="價格（留空＝私訊報價）" value="${x.p==null?'':x.p}" aria-label="價格"><input name="vq" inputmode="numeric" placeholder="庫存" value="${x.q}" aria-label="庫存"><button type="button" class="x" data-act="delv" aria-label="刪除這個規格">×</button></div>`;
 function editorHtml(p){
@@ -1012,6 +1032,8 @@ document.addEventListener('click',e=>{
   else if(a==='atab'){ADM.tab=b.dataset.t;renderAdmin()}
   else if(a==='newp')openEditor(null);
   else if(a==='editp')openEditor(id);
+  else if(a==='soldp'||a==='restp'){const it=(AM||[]).find(x=>String(x.id)===id);if(!it)return;const so=a==='soldp';b.disabled=true;saveItems(AM.map(x=>String(x.id)!==id?x:so?{...x,prevQ:x.v.map(y=>y.q),v:x.v.map(y=>({...y,q:0}))}:{...x,prevQ:undefined,v:x.v.map((y,j)=>({...y,q:(x.prevQ&&x.prevQ[j]>0)?x.prevQ[j]:1}))})).then(()=>{toast(so?`「${it.n}」已標示售完`:`「${it.n}」已補貨`);renderAdmin()},x=>{toast(String(x));b.disabled=false})}
+  else if(a==='aopen'||a==='aclose'){document.querySelectorAll('#alist .acat').forEach(d=>{d.open=a==='aopen';ADM.open[d.dataset.k]=a==='aopen'})}
   else if(a==='togp'){const it=(AM||[]).find(x=>String(x.id)===id);if(!it)return;const on=it.status==='draft';b.disabled=true;saveItems(AM.map(x=>String(x.id)===id?{...x,status:on?'on':'draft',at:on?Date.now():x.at}:x)).then(()=>{toast(on?`「${it.n}」已上架`:`「${it.n}」已下架（準備中）`);renderAdmin()},x=>{toast(String(x));b.disabled=false})}
   else if(a==='seedcat'){b.disabled=true;saveItems(P.map(p=>({...p}))).then(()=>{toast(`已匯入 ${P.length} 項商品`);renderAdmin()},x=>{toast(String(x));b.disabled=false})}
   else if(a==='csvout'){dlCsv()}
@@ -1036,6 +1058,8 @@ document.addEventListener('change',async e=>{
   else if(t.id==='picin'){const f=t.files[0];t.value='';pickPhoto(f)}
   else if(t.id==='csvin'){const f=t.files[0];t.value='';if(!f)return;try{const items=fromCsv(await f.text());if(!items.length){toast('這個檔案裡沒有商品');return}CSVP=items;openModal(`<h3>匯入 CSV</h3><p>讀到 ${items.length} 項商品。${AM?'匯入後會取代後台現有的全部商品，建議先按「匯出 CSV 備份」。':''}</p><div class="row" style="margin-top:16px"><button class="btn" data-act="csvok">確認匯入</button><button class="btn ghost" data-act="close">取消</button></div>`)}catch(x){toast(String(x.message||x))}}
 });
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('#alist details')){(ADM.open||(ADM.open={}))[d.dataset.k]=d.open}},true);
+document.addEventListener('input',e=>{if(e.target.id!=='aq')return;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#alist .arow').forEach(r=>{r.hidden=!!q&&!r.dataset.name.includes(q)});document.querySelectorAll('#alist .acat').forEach(c=>{const any=[...c.querySelectorAll('.arow')].some(r=>!r.hidden);c.hidden=!any;if(q&&any)c.open=true})});
 $('#q').addEventListener('input',e=>{F.q=e.target.value.trim();renderShop()});
 document.querySelectorAll('.ar').forEach(x=>x.onclick=()=>{const sp=$('#newStrip');sp.scrollBy({left:+x.dataset.dir*sp.clientWidth*.8,behavior:'smooth'})});
 $('#newStrip').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const sp=e.currentTarget;sp.scrollBy({left:(e.key==='ArrowRight'?1:-1)*sp.clientWidth*.8,behavior:'smooth'})}});
