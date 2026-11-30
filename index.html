@@ -502,6 +502,7 @@ const VIP=num(CFG.vipThreshold,25000),KEEP=num(CFG.vipKeep,5000),VDAYS=num(CFG.v
 const DAY=864e5,PRE_TAIL=num(CFG.preTail,15),PRE_VIPD=num(CFG.preVipDays,3);
 const preSt=(p,now=Date.now())=>!p.pre?'':(p.preEnd&&now>=p.preEnd)?'ended':(now<p.prePub?'vip':'open');
 const preLive=p=>!!p.pre&&preSt(p)!=='ended';
+const inPre=p=>p.showPre==='off'?false:p.showPre==='on'?true:preLive(p);
 const preTail=p=>p.preTail==null?PRE_TAIL:p.preTail;
 const fmtCd=ms=>{if(ms<=0)return '已結束';const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d} 天 ${h} 小時`:h?`${h} 小時 ${m} 分`:`${Math.max(1,m)} 分`};
 const dtm=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
@@ -608,7 +609,7 @@ const IMGW=(u,w)=>/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/(?!c_|
 const normP=p=>{
   const imgs=(Array.isArray(p.imgs)&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).filter(okImg);
   const v=(Array.isArray(p.v)&&p.v.length?p.v:[{s:'',p:null,q:0}]).map(x=>({s:String(x.s??''),p:nn(x.p),sp:nn(x.sp),vp:nn(x.vp),q:Math.max(0,parseInt(x.q,10)||0)}));
-  return{...p,id:String(p.id),n:String(p.n||p.id),c:p.c||'其他',u:p.u||'隻',sci:p.sci||'',note:p.note||'',tag:p.tag||'',imgs,img:imgs[0]||'',v,pre:!!p.pre,preVipD:(p.preVipD===undefined||p.preVipD===null||p.preVipD==='')?null:+p.preVipD,preAt:+p.preAt||0,prePub:+p.prePub||0,preEnd:+p.preEnd||0,preArrive:+p.preArrive||0,preTail:(p.preTail===undefined||p.preTail===null||p.preTail==='')?null:+p.preTail,saleEnd:+p.saleEnd||0,fsN:parseInt(p.fsN,10)||0,at:+p.at||0,status:p.status==='draft'?'draft':'on'};
+  return{...p,id:String(p.id),n:String(p.n||p.id),c:p.c||'其他',u:p.u||'隻',sci:p.sci||'',note:p.note||'',tag:p.tag||'',imgs,img:imgs[0]||'',v,showPre:p.showPre==='on'||p.showPre==='off'?p.showPre:'',showNew:p.showNew==='on'||p.showNew==='off'?p.showNew:'',newDays:(p.newDays===undefined||p.newDays===null||p.newDays==='')?null:+p.newDays,pre:!!p.pre,preVipD:(p.preVipD===undefined||p.preVipD===null||p.preVipD==='')?null:+p.preVipD,preAt:+p.preAt||0,prePub:+p.prePub||0,preEnd:+p.preEnd||0,preArrive:+p.preArrive||0,preTail:(p.preTail===undefined||p.preTail===null||p.preTail==='')?null:+p.preTail,saleEnd:+p.saleEnd||0,fsN:parseInt(p.fsN,10)||0,at:+p.at||0,status:p.status==='draft'?'draft':'on'};
 };
 const isFish=p=>/^(隻|尾|條)$/.test(p.u||'隻');
 const RARE=/珍稀|少見/;
@@ -804,7 +805,7 @@ const href=p=>'#p/'+encodeURIComponent(p.id);
 const maxOf=p=>getQ(p,p.v[selv(p)]);
 const BAG='<svg class="pl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4h2.6l1.9 9.6a1.2 1.2 0 0 0 1.2 1h8.3a1.2 1.2 0 0 0 1.2-.9L19.6 8H6"/><circle cx="9.6" cy="19" r="1.4"/><circle cx="16.6" cy="19" r="1.4"/><path d="M12.8 9.2v3.6M11 11h3.6"/></svg>';
 const CHK='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const catOf=(p,c)=>c==='全部'||(c==='珍稀少見'?RARE.test(p.tag||''):c==='預購'?preLive(p):p.c===c);
+const catOf=(p,c)=>c==='全部'||(c==='珍稀少見'?RARE.test(p.tag||''):c==='預購'?inPre(p):p.c===c);
 
 let VPR={};
 let PREV=(()=>{try{return sessionStorage.getItem('suyuan-prev')||''}catch(e){return ''}})();
@@ -830,14 +831,14 @@ function buyHtml(p,big){
 }
 function preLine(p,full){
   if(!p.pre)return '';
-  const st=preSt(p),cd=(t)=>`<span class="cd" data-end="${t}">${fmtCd(t-Date.now())}</span>`,arr=p.preArrive?`預計到貨 ${dt(p.preArrive)}`:'';
+  const st=preSt(p),cd=(t)=>`<span class="cd" data-end="${t}">${fmtCd(t-Date.now())}</span>`,arr=p.preArrive?`入庫 ${dt(p.preArrive)}`:'';
   if(full){
     const r=[];
     if(st==='vip')r.push(['狀態',`VIP 優先預購中，${dtm(p.prePub)} 起開放所有會員`],['距一般開放',cd(p.prePub)]);
     else if(st==='open')r.push(['狀態','預購中']);
     else r.push(['狀態','預購已結束']);
     if(p.preEnd)r.push(['出關日（優惠截止）',dtm(p.preEnd)+(st!=='ended'?'　'+cd(p.preEnd):'')]);
-    if(p.preArrive)r.push(['預計到貨日',dt(p.preArrive)]);
+    if(p.preArrive)r.push(['入庫時間',dt(p.preArrive)]);
     return `<dl class="spec prel">${r.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>`;
   }
   if(st==='ended')return '<p class="nt pre">預購已結束</p>';
@@ -856,9 +857,9 @@ function parts(p){
 function card(p,i,pre='c'){const x=parts(p);return `<article class="card"><a class="art" href="${href(p)}" aria-label="${esc(p.n)}">${art(p,i,pre)}</a><div class="cb">${x.name}${x.note}${x.stock}<div class="pr">${x.out?x.outT:x.pr}<a class="go" href="${href(p)}" aria-label="查看 ${esc(p.n)}">→</a></div></div></article>`}
 function row(p,i){const x=parts(p);return `<article class="rowi"><a class="th" href="${href(p)}" aria-label="${esc(p.n)}">${art(p,i,'l')}</a><div class="ri">${x.name}${x.note}${x.vs}${x.stock}</div><div class="rp">${x.out?x.outT:x.pr+x.buy}</div></article>`}
 function renderShop(){
-  const PRL=P.filter(preLive).sort((a,b)=>(a.preEnd||9e15)-(b.preEnd||9e15)),ps0=$('#preStrip'),sl0=ps0.scrollLeft;
+  const PRL=P.filter(inPre).sort((a,b)=>(a.preEnd||9e15)-(b.preEnd||9e15)),ps0=$('#preStrip'),sl0=ps0.scrollLeft;
   $('#pre').hidden=!PRL.length;ps0.innerHTML=PRL.map(p=>card(p,P.indexOf(p),'s')).join('');ps0.scrollLeft=sl0;
-  const nowT=Date.now(),NEW=P.filter(p=>isFish(p)&&p.at&&(!p.pre||!p.preEnd||nowT<p.preEnd+preTail(p)*DAY)&&(inStock(p)||preLive(p))).sort((a,b)=>b.at-a.at).slice(0,8),sp=$('#newStrip'),sl=sp.scrollLeft;
+  const NEW=P.filter(p=>p.at).sort((a,b)=>b.at-a.at).slice(0,10),sp=$('#newStrip'),sl=sp.scrollLeft;
   $('#new').hidden=!NEW.length;$('#heroGo').href=NEW.length?'#new':'#fish';$('#heroGo').textContent=NEW.length?'看看最新魚種':'看魚單';
   sp.innerHTML=NEW.map(p=>card(p,P.indexOf(p),'s')).join('');sp.scrollLeft=sl;
   const RR=P.filter(p=>RARE.test(p.tag||'')&&inStock(p)).slice(0,10);
@@ -874,7 +875,7 @@ function renderShop(){
     return rp?art(rp,P.indexOf(rp),'t'):'';
   };
   $('#tiles').innerHTML=cs.map(c=>{const ps=P.filter(p=>p.c===c&&(!F.inst||inStock(p))),rp=ps.find(p=>p.img||p.k||p.item)||ps[0];return `<button class="tile" data-act="tile" data-c="${esc(c)}"><span class="ta">${tileArt(c,ps,rp)}</span><span class="tt"><b>${esc(c)}</b><i>${ps.length} 項</i>${EN[c]?`<span>${EN[c]}</span>`:''}</span></button>`}).join('');
-  const chips=['全部',...(P.some(preLive)?['預購']:[]),...(P.some(p=>RARE.test(p.tag||'')&&inStock(p))?['珍稀少見']:[]),...cs];
+  const chips=['全部',...(P.some(inPre)?['預購']:[]),...(P.some(p=>RARE.test(p.tag||'')&&inStock(p))?['珍稀少見']:[]),...cs];
   $('#cats').innerHTML=chips.map(c=>`<button class="chip${F.cat===c?' on':''}" data-act="cat" data-c="${esc(c)}" aria-pressed="${F.cat===c}">${esc(c)}<i>${cnt(c)}</i></button>`).join('');
   if(loadErr){$('#grid').innerHTML=`<p class="empty">${esc(loadErr)}</p>`;$('#upd').textContent='';return}
   const pv=p=>p.v[selv(p)].p;
@@ -1240,7 +1241,8 @@ function editorHtml(p){
 <div class="g2"><label>分類<select name="csel">${cats.map(c=>`<option value="${esc(c)}"${c===curc?' selected':''}>${esc(c)}</option>`).join('')}<option value="__new"${curc==='__new'?' selected':''}>＋ 新增類別…</option></select></label><label>單位<input name="u" value="${esc(p.u)}" placeholder="隻 / 包 / 瓶 / 份"></label></div>
 <label id="cnw"${curc==='__new'?'':' hidden'}>新類別名稱<input name="cnew" placeholder="例如：蝦虎"></label>
 <fieldset class="fs"><legend>規格、價格與庫存</legend><div id="vrows">${p.v.map(vrow).join('')}</div><div><button type="button" class="btn ghost sm" data-act="addv">+ 新增規格</button></div><p class="mute small">只有一種規格就留一列。價格留空＝「私訊報價」。特價會顯示原價劃線＋特價。VIP價只有 VIP 會員看得到；價格留空但有填 VIP價時，一般人看到「私訊報價」，VIP 會直接看到價格。庫存 0 會顯示「已售完」。</p></fieldset>
-<fieldset class="fs"><legend>預購設定（選填）</legend><label class="sw"><input type="checkbox" name="pre"${p.pre?' checked':''}>這是預購商品（「價格」填原價、「特價」填預購價）</label><div class="g2"><label>預計到貨日<input type="date" name="preArrive" value="${p.preArrive?tl(p.preArrive).slice(0,10):''}"></label><label>出關日（優惠截止）<input type="datetime-local" name="preEnd" value="${tl(p.preEnd)}"></label><label>VIP 優先天數<input name="preVipD" inputmode="numeric" value="${p.preVipD==null?'':p.preVipD}" placeholder="預設 ${PRE_VIPD}"></label><label>一般會員開放時間<input type="datetime-local" name="prePub" value="${tl(p.prePub)}"></label><label>預購結束後留在最新魚種幾天<input name="preTail" inputmode="numeric" value="${p.preTail==null?'':p.preTail}" placeholder="預設 ${PRE_TAIL}"></label></div><p class="mute small">流程：先把商品設成「準備中」並填好這裡 → 要開賣時按商品列的「開放預購」，VIP 先看到，過了優先天數才開放所有會員。一般會員開放時間可事後修改；不填就依 VIP 優先天數計算。出關日一到自動結束並恢復原價，要提早結束按「結束預購」。庫存＝預購名額，用完顯示「預購額滿」。</p></fieldset>
+<fieldset class="fs"><legend>預購設定（選填）</legend><label class="sw"><input type="checkbox" name="pre"${p.pre?' checked':''}>這是預購商品（「價格」填原價、「特價」填預購價）</label><div class="g2"><label>入庫時間<input type="date" name="preArrive" value="${p.preArrive?tl(p.preArrive).slice(0,10):''}"></label><label>出關日（優惠截止）<input type="datetime-local" name="preEnd" value="${tl(p.preEnd)}"></label><label>VIP 優先天數<input name="preVipD" inputmode="numeric" value="${p.preVipD==null?'':p.preVipD}" placeholder="預設 ${PRE_VIPD}"></label><label>一般會員開放時間<input type="datetime-local" name="prePub" value="${tl(p.prePub)}"></label></div><p class="mute small">流程：先把商品設成「準備中」並填好這裡 → 要開賣時按商品列的「開放預購」，VIP 先看到，過了優先天數才開放所有會員。一般會員開放時間可事後修改；不填就依 VIP 優先天數計算。出關日一到自動結束並恢復原價，要提早結束按「結束預購」。價格留空＝私訊報價；VIP價可照常填。庫存＝預購名額，用完顯示「預購額滿」。</p></fieldset>
+<fieldset class="fs"><legend>預購區顯示（手動調整，選填）</legend><div><label>預購區<select name="showPre"><option value=""${!p.showPre?' selected':''}>自動（預購中才顯示）</option><option value="on"${p.showPre==='on'?' selected':''}>一律顯示</option><option value="off"${p.showPre==='off'?' selected':''}>一律不顯示</option></select></label><p class="mute small">「自動」＝預購中才顯示在預購區；選「一律」會蓋過自動規則。最新魚種不用設定：永遠顯示最後登錄（新增或重新上架）的 10 項。</p></fieldset>
 <fieldset class="fs"><legend>促銷設定（選填）</legend><div class="g2"><label>特價截止時間<input type="datetime-local" name="saleEnd" value="${tl(p.saleEnd)}"></label><label>同款買幾隻免運<input name="fsN" inputmode="numeric" value="${p.fsN||''}" placeholder="例如 3"></label></div><p class="mute small">特價截止時間不填＝特價一直有效。「同款買幾隻免運」：客人買同一種魚達到這個數量，宅配運費就免掉。</p></fieldset>
 <label>簡短說明（顯示在魚單上）<input name="note" value="${esc(p.note)}" placeholder="例如：已出紋。"></label>
 <fieldset class="fs"><legend>魚種介紹（商品頁）</legend><div class="g2"><label>適合水溫<input name="temp" value="${esc(p.temp||'')}" placeholder="只要打數字，例如 22～26"></label><label>最低飼養數量<input name="minQty" value="${esc(p.minQty||'')}" placeholder="例如 3 隻起"></label></div><label>餵食餌料<input name="food" value="${esc(p.food||'')}" placeholder="例如 冷凍紅蟲、沉底顆粒"></label><label>備註<textarea name="remark" rows="3" placeholder="想補充的飼養重點、出貨說明…">${esc(p.remark||'')}</textarea></label><label>臉書實拍影片網址（選填）<input name="video" inputmode="url" value="${esc(p.video||'')}" placeholder="https://www.facebook.com/…"></label></fieldset>
@@ -1282,7 +1284,7 @@ async function saveEditor(e){
   if(ED.isNew){if(!id)id='N'+Date.now().toString(36).toUpperCase();if(!/^[\w-]+$/.test(id)){er.textContent='編號只能用英文、數字、- 和 _';return}if((AM||[]).some(x=>String(x.id)===id)){er.textContent='這個編號已經有了，請換一個';return}}
   const tg=(ED.base.tag||'').split(/[、,，\s]+/).filter(t=>t&&!/珍稀|少見|新到/.test(t));if(f.t1.checked)tg.push('珍稀');if(f.t2.checked)tg.push('少見');
   const wasDraft=!ED.isNew&&ED.base.status==='draft',st=f.status.value;
-  const np={...ED.base,id,n,sci:f.sci.value.trim(),c:(f.csel.value==='__new'?f.cnew.value.trim():f.csel.value)||'其他',u:f.u.value.trim()||'隻',note:f.note.value.trim(),temp:f.temp.value.trim(),minQty:f.minQty.value.trim(),food:f.food.value.trim(),remark:f.remark.value.trim(),video:vd,saleEnd:f.saleEnd.value?new Date(f.saleEnd.value).getTime():0,pre:f.pre.checked,preArrive:f.preArrive.value?new Date(f.preArrive.value+'T00:00').getTime():0,preEnd:f.preEnd.value?new Date(f.preEnd.value).getTime():0,prePub:f.prePub.value?new Date(f.prePub.value).getTime():0,preVipD:f.preVipD.value.trim()===''?null:Math.max(0,parseInt(f.preVipD.value,10)||0),preTail:f.preTail.value.trim()===''?null:Math.max(0,parseInt(f.preTail.value,10)||0),fsN:parseInt(f.fsN.value,10)||0,tag:tg.join('、'),status:st,imgs:[...ED.pics],v,at:(ED.isNew||(f.bump&&f.bump.checked)||(wasDraft&&st==='on'))?Date.now():(ED.base.at||0)};
+  const np={...ED.base,id,n,sci:f.sci.value.trim(),c:(f.csel.value==='__new'?f.cnew.value.trim():f.csel.value)||'其他',u:f.u.value.trim()||'隻',note:f.note.value.trim(),temp:f.temp.value.trim(),minQty:f.minQty.value.trim(),food:f.food.value.trim(),remark:f.remark.value.trim(),video:vd,saleEnd:f.saleEnd.value?new Date(f.saleEnd.value).getTime():0,pre:f.pre.checked,showPre:f.showPre.value,preArrive:f.preArrive.value?new Date(f.preArrive.value+'T00:00').getTime():0,preEnd:f.preEnd.value?new Date(f.preEnd.value).getTime():0,prePub:f.prePub.value?new Date(f.prePub.value).getTime():0,preVipD:f.preVipD.value.trim()===''?null:Math.max(0,parseInt(f.preVipD.value,10)||0),fsN:parseInt(f.fsN.value,10)||0,tag:tg.join('、'),status:st,imgs:[...ED.pics],v,at:(ED.isNew||(f.bump&&f.bump.checked)||(wasDraft&&st==='on'))?Date.now():(ED.base.at||0)};
   delete np.img;
   const list=[...(AM||[])],k=list.findIndex(x=>String(x.id)===String(id));if(k>=0)list[k]=np;else list.unshift(np);
   $('#eds').disabled=true;
