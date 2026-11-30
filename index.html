@@ -642,7 +642,8 @@ function toCsv(items){
   return '﻿'+out.join('\r\n');
 }
 
-const pubItems=items=>items.filter(p=>p.status!=='draft').map(p=>({...p,v:p.v.map(({vp,...r})=>r)}));
+const pubItems=items=>items.filter(p=>p.status!=='draft').map(p=>({...p,v:p.v.map(x=>({s:x.s,q:x.q}))}));
+const memberItems=items=>items.filter(p=>p.status!=='draft').map(p=>({id:p.id,v:p.v.map(x=>({s:x.s,p:x.p==null?null:x.p,sp:x.sp==null?null:x.sp}))}));
 const vipItems=items=>items.filter(p=>p.status!=='draft'&&p.v.some(x=>x.vp!=null)).map(p=>({id:p.id,v:p.v.map(x=>({s:x.s,vp:x.vp==null?null:x.vp}))}));
 /* ===== Demo 用的假資料庫（存在這台裝置） ===== */
 const DKEY='suyuan-demo-5',T=d=>new Date(d).getTime();
@@ -687,6 +688,7 @@ function mockApi(){
     async setStatus(id,st){const o=D.orders.find(x=>x.id===id);if(o)o.status=st;saveD()},
     async catPublic(){return D.cat?{items:pubItems(D.cat.items),rev:D.cat.rev}:null},
     async catVip(){return D.cat?{items:vipItems(D.cat.items)}:null},
+    async catMember(){return D.cat?{items:memberItems(D.cat.items)}:null},
     async catMaster(){return D.cat||null},
     async catSave(items){D.cat={items:JSON.parse(JSON.stringify(items)),rev:Date.now()};D.stock={};saveD();return D.cat.rev},
     isAdmin(){return true}
@@ -737,9 +739,10 @@ async function fireApi(){
     allOrders:()=>wrap(async()=>(await F.getDocs(F.query(F.collection(db,'orders'),F.orderBy('at','desc'),F.limit(500)))).docs.map(d=>d.data())),
     setStatus:(id,st)=>wrap(()=>F.updateDoc(F.doc(db,'orders',id),{status:st})),
     catPublic:()=>wrap(async()=>{const s=await F.getDoc(F.doc(db,'catalog','public'));return s.exists()?s.data():null}),
+    catMember:()=>wrap(async()=>{const s=await F.getDoc(F.doc(db,'catalog','member'));return s.exists()?s.data():null}),
     catVip:()=>wrap(async()=>{const s=await F.getDoc(F.doc(db,'catalog','vip'));return s.exists()?s.data():null}),
     catMaster:()=>wrap(async()=>{const s=await F.getDoc(F.doc(db,'catalog','master'));return s.exists()?s.data():null}),
-    catSave:items=>wrap(async()=>{const rev=Date.now(),b=F.writeBatch(db);b.set(F.doc(db,'catalog','master'),{items,rev});b.set(F.doc(db,'catalog','public'),{items:pubItems(items),rev});b.set(F.doc(db,'catalog','vip'),{items:vipItems(items),rev});await b.commit();return rev}),
+    catSave:items=>wrap(async()=>{const rev=Date.now(),b=F.writeBatch(db);b.set(F.doc(db,'catalog','master'),{items,rev});b.set(F.doc(db,'catalog','public'),{items:pubItems(items),rev});b.set(F.doc(db,'catalog','vip'),{items:vipItems(items),rev});b.set(F.doc(db,'catalog','member'),{items:memberItems(items),rev});await b.commit();return rev}),
     isAdmin:u=>!!u&&admins.includes((u.email||'').toLowerCase())
   };
 }
@@ -754,8 +757,11 @@ const getQ=(p,v)=>{if(LIVE)return v.q;const k=p.id+'|'+v.s;return k in D.stock?D
 const view=()=>{const h=location.hash.slice(1);return h==='member'||h==='admin'?h:h.startsWith('p/')?'item':'shop'};
 const isAdmin=()=>!!api&&api.isAdmin(user);
 
-const CCK='suyuan-cat-1';
-function applyCatalog(items){P=items.map(normP).filter(p=>p.status!=='draft');PM=Object.fromEntries(P.map(p=>[p.id,p]));CATS=['全部',...new Set(P.map(p=>p.c))]}
+const CCK='suyuan-cat-2';
+let PUBI=[],MP=null;
+const exempt=()=>LIVE&&isAdmin();
+const canPrice=()=>!!user&&(!!user.phone||exempt());
+function applyCatalog(items){PUBI=items;P=items.map(normP).filter(p=>p.status!=='draft');if(MP)P.forEach(p=>p.v.forEach(v=>{const m=MP[p.id+'|'+v.s];if(m){v.p=m.p;v.sp=m.sp}}));PM=Object.fromEntries(P.map(p=>[p.id,p]));CATS=['全部',...new Set(P.map(p=>p.c))]}
 const selv=p=>{const s=sel[p.id];if(s!==undefined&&s<p.v.length)return s;const j=p.v.findIndex(x=>getQ(p,x)>0);return j<0?0:j};
 const inStock=p=>p.v.some(v=>getQ(p,v)>0);
 const href=p=>'#p/'+encodeURIComponent(p.id);
@@ -773,10 +779,11 @@ function px(p,v){
   else{if(sp!=null&&sp<base){base=sp;kind='sale'}if(vp!=null&&vp<base){base=vp;kind='vip'}}
   return{now:base,orig:(kind&&v.p!=null&&base<v.p)?v.p:null,kind};
 }
-const priceH=X=>X.now==null?'<span class="price q">私訊報價</span>':`<span class="price">${X.orig!=null?`<s class="was">NT$${fmt(X.orig)}</s>`:''}<small>NT$</small>${fmt(X.now)}${X.kind?`<em class="pk">${X.kind==='vip'?'VIP 價':'特價'}</em>`:''}</span>`;
+const priceH=X=>!canPrice()?'<span class="price q">登入後查看價格</span>':X.now==null?'<span class="price q">私訊報價</span>':`<span class="price">${X.orig!=null?`<s class="was">NT$${fmt(X.orig)}</s>`:''}<small>NT$</small>${fmt(X.now)}${X.kind?`<em class="pk">${X.kind==='vip'?'VIP 價':'特價'}</em>`:''}</span>`;
 function buyHtml(p,big){
   const v=p.v[selv(p)],q=getQ(p,v),id=esc(p.id);
   if(q===0)return '';
+  if(!canPrice())return `<button class="ask" data-act="login">登入看價格</button>`;
   if(px(p,v).now==null)return LINE?`<a class="ask" href="${esc(lineMsg(`我想詢問 ${p.n}${v.s?' '+v.s:''}`))}" target="_blank" rel="noopener">LINE 詢價</a>`:`<button class="ask" data-act="ask" data-id="${id}">LINE 詢價</button>`;
   const st=`<div class="step"><button type="button" data-act="qd" data-id="${id}" aria-label="減少數量">−</button><input class="qin" data-qty="${id}" inputmode="numeric" value="${qty[p.id]||1}" aria-label="數量，最多 ${q}"><button type="button" data-act="qu" data-id="${id}" aria-label="增加數量">+</button></div>`;
   return big?`<div class="buy big">${st}<button class="btn" data-act="add" data-id="${id}">加入購物車</button></div>`:`<div class="buy">${st}<button class="add" data-act="add" data-id="${id}" aria-label="加入購物車：${esc(p.n)}">${BAG}${CHK}</button></div>`;
@@ -798,7 +805,7 @@ function renderShop(){
   sp.innerHTML=NEW.map(p=>card(p,P.indexOf(p),'s')).join('');sp.scrollLeft=sl;
   const RR=P.filter(p=>RARE.test(p.tag||'')&&inStock(p)).slice(0,10);
   $('#rare').hidden=!RR.length;
-  $('#rcs').innerHTML=RR.map(p=>{const v=p.v[selv(p)];return `<a class="rc" href="${href(p)}"><span class="rt">${art(p,P.indexOf(p),'r')}</span><span>${esc(p.n)}<small>${px(p,v).now==null?'私訊報價':'NT$'+fmt(px(p,v).now)}</small></span></a>`}).join('');
+  $('#rcs').innerHTML=RR.map(p=>{const v=p.v[selv(p)];return `<a class="rc" href="${href(p)}"><span class="rt">${art(p,P.indexOf(p),'r')}</span><span>${esc(p.n)}<small>${!canPrice()?'登入看價格':px(p,v).now==null?'私訊報價':'NT$'+fmt(px(p,v).now)}</small></span></a>`}).join('');
   const cnt=c=>P.filter(p=>catOf(p,c)&&(!F.inst||inStock(p))).length;
   const cs=CATS.slice(1).filter(c=>cnt(c)||F.cat===c);$('#cats-sec').hidden=cs.length<2;
   $('#tiles').innerHTML=cs.map(c=>{const ps=P.filter(p=>p.c===c&&(!F.inst||inStock(p))),rp=ps.find(p=>p.img||p.k||p.item)||ps[0];return `<button class="tile" data-act="tile" data-c="${esc(c)}"><span class="ta">${rp?art(rp,P.indexOf(rp),'t'):''}</span><span class="tt"><b>${esc(c)}</b><i>${ps.length} 項</i>${EN[c]?`<span>${EN[c]}</span>`:''}</span></button>`}).join('');
@@ -837,8 +844,9 @@ function add(id,n=1){
 }
 function openCart(){$('#cart').hidden=false;$('#back').hidden=false;document.body.style.overflow='hidden';$('#cartX').focus()}
 function closeCart(){$('#cart').hidden=true;$('#back').hidden=true;document.body.style.overflow=''}
-function openModal(h,cls){const m=$('#modal .mbox');m.className='mbox'+(cls?' '+cls:'');m.innerHTML='<button class="x" data-act="close" aria-label="關閉">×</button>'+h;$('#modal').hidden=false}
-function closeModal(){$('#modal').hidden=true;pending=false;justLogged=false}
+function openModal(h,cls){const m=$('#modal .mbox');m.className='mbox'+(cls?' '+cls:'');LOCKM=false;m.innerHTML='<button class="x" data-act="close" aria-label="關閉">×</button>'+h;$('#modal').hidden=false}
+let LOCKM=false;
+function closeModal(){if(LOCKM)return;$('#modal').hidden=true;pending=false;justLogged=false}
 
 function openLogin(msg){
   if(!api){toast('會員系統還在載入，請稍候');return}
@@ -860,11 +868,19 @@ function openLogin(msg){
 let askedProf='',vipKey='';
 function openProfile(){
   const u=user;if(!u)return;const go=pending;
-  openModal(`<h3>完成會員資料</h3><p class="mute">寄送活體需要收件資料。一支手機號碼只能有一個帳號，註冊後號碼不能自己更改（要換請聯絡店家）。</p><form class="f" id="pf" novalidate><label>姓名（收件人）<input id="pn" value="${esc(u.name||'')}" autocomplete="name"></label><label>手機號碼<input id="pp" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912345678"></label><label>收件地址<input id="pa" autocomplete="street-address" placeholder="縣市、區、路街、門牌、樓層"></label><p class="err" id="er" role="alert"></p><button class="btn wide" id="ps">儲存</button></form>`);
+  openModal(`<h3>完成會員資料</h3><p class="mute">寄送活體需要收件資料。一支手機號碼只能有一個帳號，註冊後號碼不能自己更改（要換請聯絡店家）。</p><form class="f" id="pf" novalidate><label>姓名（收件人）<input id="pn" value="${esc(u.name||'')}" autocomplete="name"></label><label>手機號碼<input id="pp" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912345678"></label><label>收件地址<input id="pa" autocomplete="street-address" placeholder="縣市、區、路街、門牌、樓層"></label><p class="err" id="er" role="alert"></p><button class="btn wide" id="ps">儲存</button></form><p class="mute small" style="margin-top:12px">需要完成資料才能查看價格和下單。<button type="button" class="rm" id="pout">先登出</button></p>`);
+  document.querySelector('#modal .mbox>.x').hidden=true;LOCKM=true;$('#pout').onclick=()=>{LOCKM=false;closeModal();api.out()};
   $('#pf').onsubmit=async e=>{e.preventDefault();const er=$('#er'),nm=$('#pn').value.trim(),ph=normPhone($('#pp').value),ad=$('#pa').value.trim();
     if(!nm){er.textContent='請填姓名';return}if(!okPhone(ph)){er.textContent='請輸入正確的手機號碼，例如 0912345678';return}if(ad.length<6){er.textContent='請填寫完整的收件地址';return}
     $('#ps').disabled=true;er.textContent='';
-    try{await api.profile({name:nm,phone:ph,addr:ad});closeModal();toast('會員資料已儲存');if(go)place()}catch(x){er.textContent=String(x);$('#ps').disabled=false}};
+    try{await api.profile({name:nm,phone:ph,addr:ad});LOCKM=false;closeModal();toast('會員資料已儲存');if(go)place()}catch(x){er.textContent=String(x);$('#ps').disabled=false}};
+}
+let memKey='';
+async function loadMember(){
+  const k=canPrice()?user.uid:'';
+  if(k===memKey)return;memKey=k;
+  if(!k){if(MP){MP=null;applyCatalog(PUBI);renderShop();renderCart();if(view()==='item')renderItem()}return}
+  try{const d=await api.catMember();if(memKey!==k)return;MP={};((d&&d.items)||[]).forEach(it=>it.v.forEach(x=>{MP[it.id+'|'+x.s]={p:x.p==null?null:x.p,sp:x.sp==null?null:x.sp}}));applyCatalog(PUBI);renderShop();renderCart();if(view()==='item')renderItem()}catch(e){memKey=''}
 }
 async function loadVip(){
   if(!api||!user||!user.vip)return;
@@ -875,8 +891,9 @@ function setUser(u){
   $('#adminLink').hidden=LIVE&&!isAdmin();
   const k=u&&u.vip?u.uid:'';
   if(k!==vipKey){vipKey=k;if(k)loadVip();else if(Object.keys(VPR).length){VPR={};renderShop();if(view()==='item')renderItem()}}
+  loadMember();
   renderCart();
-  if(u&&!u.phone){
+  if(u&&!u.phone&&!exempt()){
     if(askedProf!==u.uid){askedProf=u.uid;justLogged=false;openProfile()}
   }else if(u&&justLogged){justLogged=false;$('#modal').hidden=true;toast(`歡迎，${u.name}`);if(pending){pending=false;place()}}
   if(!u)askedProf='';
@@ -895,7 +912,7 @@ async function applyCoupon(){
     CP=c;renderCart();toast(`已套用優惠券 ${code}`);
   }catch(e){toast(String(e))}
 }
-function checkout(){if(!lines().length||busy)return;if(!user){pending=true;openLogin('送出訂單前請先登入，訂單會存在你的會員帳號裡。');return}if(!user.phone){pending=true;openProfile();return}place()}
+function checkout(){if(!lines().length||busy)return;if(!user){pending=true;openLogin('送出訂單前請先登入，訂單會存在你的會員帳號裡。');return}if(!user.phone&&!exempt()){pending=true;openProfile();return}place()}
 async function place(){
   const L=lines();if(!L.length||busy||!user)return;
   const bad=L.find(x=>x.q>x.max);if(bad){toast(`${bad.p.n} ${bad.s} 庫存只剩 ${bad.max}`);return}
