@@ -683,6 +683,8 @@ function mockApi(){
     async allUsers(){return Object.values(D.users).map(x=>({...x}))},
     async userDoc(uid){return D.users[uid]?{...D.users[uid]}:null},
     async saveUser(uid,d){const u=D.users[uid];if(!u)throw '找不到這位會員';if(d.phone&&d.phone!==u.phone&&Object.values(D.users).some(x=>x.phone===d.phone&&x.uid!==uid))throw PHDUP;Object.assign(u,d);saveD();if(D.uid===uid)set(u)},
+    async delOrder(id){D.orders=D.orders.filter(x=>x.id!==id);saveD()},
+    async cancelMine(id){const o=D.orders.find(x=>x.id===id&&x.uid===D.uid&&x.status==='待付款');if(!o)throw '這筆訂單已經不能取消了，請用 LINE 聯絡我們';o.status='已取消';saveD()},
     async saveOrder(o){const i=D.orders.findIndex(x=>x.id===o.id);if(i>=0)D.orders[i]=o;else D.orders.unshift(o);saveD()},
     async coupon(c){const x=(D.coupons||[]).find(y=>y.code===c);return x?{...x}:null},
     async coupons(){return (D.coupons||[]).map(x=>({...x}))},
@@ -737,6 +739,8 @@ async function fireApi(){
     allUsers:()=>wrap(async()=>(await F.getDocs(F.collection(db,'users'))).docs.map(d=>d.data())),
     userDoc:uid=>wrap(()=>prof(uid)),
     saveUser:(uid,d,old)=>wrap(async()=>{const b=F.writeBatch(db);if(d.phone&&old!==d.phone){const s=await F.getDoc(F.doc(db,'phones',d.phone));if(s.exists()&&s.data().uid!==uid)throw PHDUP;b.set(F.doc(db,'phones',d.phone),{uid});if(old)b.delete(F.doc(db,'phones',old))}b.set(F.doc(db,'users',uid),d,{merge:true});await b.commit()}),
+    delOrder:id=>wrap(()=>F.deleteDoc(F.doc(db,'orders',id))),
+    cancelMine:id=>wrap(()=>F.updateDoc(F.doc(db,'orders',id),{status:'已取消'})),
     saveOrder:o=>wrap(()=>F.setDoc(F.doc(db,'orders',o.id),o)),
     coupon:c=>wrap(async()=>{const s=await F.getDoc(F.doc(db,'coupons',c));return s.exists()?s.data():null}),
     coupons:()=>wrap(async()=>(await F.getDocs(F.collection(db,'coupons'))).docs.map(d=>d.data())),
@@ -769,20 +773,23 @@ const isAdmin=()=>!!api&&api.isAdmin(user);
 const CCK='suyuan-cat-2';
 let PUBI=[],MP=null;
 const exempt=()=>LIVE&&isAdmin();
-const canPrice=()=>!!user&&(exempt()||(!!user.phone&&!!user.verified));
+const canPrice=()=>PREV==='guest'?false:PREV?true:!!user&&(exempt()||(!!user.phone&&!!user.verified));
+const isVipV=()=>PREV==='vip'?true:PREV?false:!!(user&&user.vip);
 function applyCatalog(items){PUBI=items;P=items.map(normP).filter(p=>p.status!=='draft');if(MP)P.forEach(p=>p.v.forEach(v=>{const m=MP[p.id+'|'+v.s];if(m){v.p=m.p;v.sp=m.sp}}));PM=Object.fromEntries(P.map(p=>[p.id,p]));CATS=['全部',...new Set(P.map(p=>p.c))]}
 const selv=p=>{const s=sel[p.id];if(s!==undefined&&s<p.v.length)return s;const j=p.v.findIndex(x=>getQ(p,x)>0);return j<0?0:j};
 const inStock=p=>p.v.some(v=>getQ(p,v)>0);
 const href=p=>'#p/'+encodeURIComponent(p.id);
 const maxOf=p=>getQ(p,p.v[selv(p)]);
-const BAG='<svg class="pl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>';
+const BAG='<svg class="pl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4h2.6l1.9 9.6a1.2 1.2 0 0 0 1.2 1h8.3a1.2 1.2 0 0 0 1.2-.9L19.6 8H6"/><circle cx="9.6" cy="19" r="1.4"/><circle cx="16.6" cy="19" r="1.4"/><path d="M12.8 9.2v3.6M11 11h3.6"/></svg>';
 const CHK='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const catOf=(p,c)=>c==='全部'||(c==='珍稀少見'?RARE.test(p.tag||''):p.c===c);
 
 let VPR={};
+let PREV=(()=>{try{return sessionStorage.getItem('suyuan-prev')||''}catch(e){return ''}})();
+const PVN={guest:'訪客（沒登入）',member:'一般會員',vip:'VIP 會員'};
 const saleOn=p=>!p.saleEnd||Date.now()<p.saleEnd;
 function px(p,v){
-  const sp=v.sp!=null&&saleOn(p)?v.sp:null,vp=user&&user.vip?VPR[p.id+'|'+v.s]:undefined;
+  const sp=v.sp!=null&&saleOn(p)?v.sp:null,vp=isVipV()?VPR[p.id+'|'+v.s]:undefined;
   let base=v.p,kind='';
   if(base==null){if(vp!=null&&vp!==undefined){base=vp;kind='vip'}else return{now:null,orig:null,kind:''}}
   else{if(sp!=null&&sp<base){base=sp;kind='sale'}if(vp!=null&&vp<base){base=vp;kind='vip'}}
@@ -875,6 +882,16 @@ function openLogin(msg){
     justLogged=true;er.textContent='';$('#ls').disabled=true;try{await api.email(mode,em,$('#lp').value,pf)}catch(x){justLogged=false;er.textContent=x}if($('#ls'))$('#ls').disabled=false};
 }
 let askedProf='',vipKey='';
+function updBar(){
+  const vb=$('#vbar'),u=user;
+  if(PREV){vb.hidden=false;vb.innerHTML=`目前以「${PVN[PREV]}」身分預覽網站（只改變你看到的畫面，不是真的登入）<button type="button" class="btn sm" data-act="prev0">回到我自己</button>`}
+  else if(u&&u.phone&&!u.verified&&!exempt()){vb.hidden=false;vb.innerHTML=`請到信箱 <b>${esc(u.email)}</b> 點驗證連結，驗證後才看得到價格。<button type="button" class="rm" data-act="vsend">重新寄送</button><button type="button" class="btn sm" data-act="vcheck">我已驗證</button>`}
+  else vb.hidden=true;
+}
+function setPrev(v){
+  PREV=v;try{v?sessionStorage.setItem('suyuan-prev',v):sessionStorage.removeItem('suyuan-prev')}catch(e){}
+  memKey='';vipKey='';VPR={};MP=null;applyCatalog(PUBI);updBar();loadMember();loadVip();renderShop();renderCart();if(view()==='item')renderItem();if(view()==='admin')renderAdmin();
+}
 function openProfile(){
   const u=user;if(!u)return;const go=pending;
   openModal(`<h3>完成會員資料</h3><p class="mute">寄送活體需要收件資料。一支手機號碼只能有一個帳號，註冊後號碼不能自己更改（要換請聯絡店家）。</p><form class="f" id="pf" novalidate><label>姓名（收件人）<input id="pn" value="${esc(u.name||'')}" autocomplete="name"></label><label>手機號碼<input id="pp" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912345678"></label><label>收件地址<input id="pa" autocomplete="street-address" placeholder="縣市、區、路街、門牌、樓層"></label><p class="err" id="er" role="alert"></p><button class="btn wide" id="ps">儲存</button></form><p class="mute small" style="margin-top:12px">需要完成資料才能查看價格和下單。<button type="button" class="rm" id="pout">先登出</button></p>`);
@@ -886,22 +903,23 @@ function openProfile(){
 }
 let memKey='';
 async function loadMember(){
-  const k=canPrice()?user.uid:'';
+  const k=canPrice()&&user?user.uid:'';
   if(k===memKey)return;memKey=k;
   if(!k){if(MP){MP=null;applyCatalog(PUBI);renderShop();renderCart();if(view()==='item')renderItem()}return}
   try{const d=await api.catMember();if(memKey!==k)return;MP={};((d&&d.items)||[]).forEach(it=>it.v.forEach(x=>{MP[it.id+'|'+x.s]={p:x.p==null?null:x.p,sp:x.sp==null?null:x.sp}}));applyCatalog(PUBI);renderShop();renderCart();if(view()==='item')renderItem()}catch(e){memKey=''}
 }
 async function loadVip(){
-  if(!api||!user||!user.vip)return;
+  if(!api||!user||!isVipV())return;
   try{const d=await api.catVip();VPR={};((d&&d.items)||[]).forEach(it=>it.v.forEach(x=>{if(x.vp!=null)VPR[it.id+'|'+x.s]=x.vp}));renderShop();renderCart();if(view()==='item')renderItem()}catch(e){}
 }
 function setUser(u){
   user=u;$('#who').textContent=u?u.name:'登入';$('#addr').value=u&&u.addr||'';
   $('#adminLink').hidden=LIVE&&!isAdmin();
-  const k=u&&u.vip?u.uid:'';
+  if(PREV&&(!u||(LIVE&&!isAdmin())))PREV='';
+  const k=u&&isVipV()?u.uid:'';
   if(k!==vipKey){vipKey=k;if(k)loadVip();else if(Object.keys(VPR).length){VPR={};renderShop();if(view()==='item')renderItem()}}
   loadMember();
-  { const vb=$('#vbar'); if(u&&u.phone&&!u.verified&&!exempt()){vb.hidden=false;vb.innerHTML=`請到信箱 <b>${esc(u.email)}</b> 點驗證連結，驗證後才看得到價格。<button type="button" class="rm" data-act="vsend">重新寄送</button><button type="button" class="btn sm" data-act="vcheck">我已驗證</button>`}else vb.hidden=true }
+  updBar();
   renderCart();
   if(u&&!u.phone&&!exempt()){
     if(askedProf!==u.uid){askedProf=u.uid;justLogged=false;openProfile()}
@@ -917,7 +935,7 @@ async function applyCoupon(){
     const c=await api.coupon(code);
     if(!c||!c.active)throw '找不到這個優惠券，或已經停用';
     if(c.exp&&Date.now()>c.exp)throw '這張優惠券已經過期';
-    if(c.vipOnly&&!user.vip)throw '這張優惠券只有 VIP 會員可以使用';
+    if(c.vipOnly&&!isVipV())throw '這張優惠券只有 VIP 會員可以使用';
     if(!c.multi){const mine=await api.myOrders(user.uid);if(mine.some(o=>o.coupon&&o.coupon.code===code&&o.status!=='已取消'))throw '這張優惠券你已經用過了'}
     CP=c;renderCart();toast(`已套用優惠券 ${code}`);
   }catch(e){toast(String(e))}
@@ -939,7 +957,7 @@ async function place(){
 
 function oc(o){
   const j=STATUS.indexOf(o.status);
-  return `<article class="oc"><div class="oh"><span class="oid">${esc(o.id)}</span><span class="stt s${j}">${esc(o.status)}</span></div><p class="mute small">${dt(o.at)} 下單，${esc(o.ship)}</p><ul class="oi">${(o.items||[]).map(x=>`<li><span>${esc(x.n)} ${esc(x.s)} × ${Number(x.q)}</span><span class="num">NT$${fmt(x.p*x.q)}</span></li>`).join('')}</ul><div class="ot"><span class="mute">運費 NT$${fmt(o.fee)}${o.disc?`　折扣 −NT$${fmt(o.disc)}${o.coupon?'（'+esc(o.coupon.code)+'）':''}`:''}</span><span class="num">總計 NT$${fmt(o.total)}</span></div>${j<0?'':`<ol class="track">${STATUS.map((s,k)=>`<li class="${k<=j?'on':''}">${s}</li>`).join('')}</ol>`}</article>`;
+  return `<article class="oc"><div class="oh"><span class="oid">${esc(o.id)}</span><span class="stt s${j}">${esc(o.status)}</span></div><p class="mute small">${dt(o.at)} 下單，${esc(o.ship)}</p><ul class="oi">${(o.items||[]).map(x=>`<li><span>${esc(x.n)} ${esc(x.s)} × ${Number(x.q)}</span><span class="num">NT$${fmt(x.p*x.q)}</span></li>`).join('')}</ul><div class="ot"><span class="mute">運費 NT$${fmt(o.fee)}${o.disc?`　折扣 −NT$${fmt(o.disc)}${o.coupon?'（'+esc(o.coupon.code)+'）':''}`:''}</span><span class="num">總計 NT$${fmt(o.total)}</span></div>${o.status==='待付款'?`<div class="row" style="margin:10px 0"><button class="btn ghost sm" data-act="ocancel" data-id="${esc(o.id)}">取消這筆訂單</button></div>`:''}${j<0?'':`<ol class="track">${STATUS.map((s,k)=>`<li class="${k<=j?'on':''}">${s}</li>`).join('')}</ol>`}</article>`;
 }
 async function renderMember(){
   const el=$('#v-member'),u=user;
@@ -953,7 +971,7 @@ async function renderMember(){
 /* ===== 店家後台 ===== */
 const ADM={tab:'orders'};
 let ED=null,CSVP=null;
-const atabs=()=>`<div class="tabs atabs"><button type="button" data-act="atab" data-t="orders" class="${ADM.tab==='orders'?'on':''}">訂單</button><button type="button" data-act="atab" data-t="members" class="${ADM.tab==='members'?'on':''}">會員</button><button type="button" data-act="atab" data-t="coupons" class="${ADM.tab==='coupons'?'on':''}">優惠券</button><button type="button" data-act="atab" data-t="items" class="${ADM.tab==='items'?'on':''}">商品</button></div>`;
+const atabs=()=>`<div class="tabs atabs"><button type="button" data-act="atab" data-t="orders" class="${ADM.tab==='orders'?'on':''}">訂單</button><button type="button" data-act="atab" data-t="members" class="${ADM.tab==='members'?'on':''}">會員</button><button type="button" data-act="atab" data-t="coupons" class="${ADM.tab==='coupons'?'on':''}">優惠券</button><button type="button" data-act="atab" data-t="items" class="${ADM.tab==='items'?'on':''}">商品</button></div><label class="small mute" style="display:flex;gap:8px;align-items:center;margin:-6px 0 12px">預覽身分<select id="prevsel" aria-label="預覽身分" style="max-width:220px"><option value=""${PREV===''?' selected':''}>我自己（店家）</option>${Object.entries(PVN).map(([k,n])=>`<option value="${k}"${PREV===k?' selected':''}>${n}</option>`).join('')}</select></label>`;
 async function renderAdmin(){
   const el=$('#v-admin');
   if(!api){el.innerHTML='<p class="mute">載入中…</p>';return}
@@ -991,7 +1009,8 @@ async function openOrderEd(id,uid){
 <fieldset class="fs"><legend>商品</legend><div id="orows">${(o.items||[]).map(orow).join('')}</div><datalist id="pnl">${P.map(p=>`<option value="${esc(p.n)}">`).join('')}</datalist><div><button type="button" class="btn ghost sm" id="oadd">+ 新增一列</button></div></fieldset>
 <div class="g2"><label>運送<select name="ship"><option${o.ship==='活體宅配'?' selected':''}>活體宅配</option><option${o.ship==='工作室自取'?' selected':''}>工作室自取</option></select></label><label>運費<input name="fee" inputmode="numeric" value="${o.fee||0}"></label></div>
 <div class="g2"><label>折扣金額<input name="disc" inputmode="numeric" value="${o.disc||0}"></label><label>備註<input name="note" value="${esc(o.note||'')}"></label></div>
-<p class="sumr tot" style="margin:4px 0"><span>總計</span><span class="num" id="otot">NT$0</span></p><p class="err" id="er" role="alert"></p><div class="row"><button class="btn" id="osv">儲存</button></div></form>`,'wide');
+<p class="sumr tot" style="margin:4px 0"><span>總計</span><span class="num" id="otot">NT$0</span></p><p class="err" id="er" role="alert"></p><div class="row"><button class="btn" id="osv">儲存</button>${isNew?'':'<button type="button" class="btn ghost" id="odl">刪除這筆訂單</button>'}</div></form>`,'wide');
+  if(!isNew)$('#odl').onclick=async()=>{if(!confirm(`確定要永久刪除訂單 ${o.id}？刪除後無法復原。\n（只是客人下錯單的話，也可以改成「已取消」狀態保留紀錄。）`))return;try{await api.delOrder(o.id);closeModal();toast('訂單已刪除');renderAdmin()}catch(x){toast(String(x))}};
   const f=$('#of'),calc=()=>{let sub=0;f.querySelectorAll('.orw').forEach(r=>{sub+=(Number(r.querySelector('.ofp').value.replace(/[,，\s]/g,''))||0)*(parseInt(r.querySelector('.ofq').value,10)||0)});$('#otot').textContent='NT$'+fmt(Math.max(0,sub+(Number(f.fee.value)||0)-(Number(f.disc.value)||0)))};
   calc();f.addEventListener('input',calc);
   $('#oadd').onclick=()=>{$('#orows').insertAdjacentHTML('beforeend',orow({n:'',s:'',p:'',q:1}))};
@@ -1258,6 +1277,7 @@ document.addEventListener('click',e=>{
   else if(a==='inc'||a==='dec'){const x=lines().find(y=>y.i===+b.dataset.i);if(!x)return;const c=cart[x.i];if(a==='inc'){if(c.q>=x.max){toast(`庫存只剩 ${x.max} ${x.p.u||'隻'}`);return}c.q++}else if(c.q>1)c.q--;else cart.splice(x.i,1);saveCart();renderCart()}
   else if(a==='rm'){cart.splice(+b.dataset.i,1);saveCart();renderCart()}
   else if(a==='shut')closeCart();
+  else if(a==='ocancel'){if(confirm('確定要取消這筆訂單嗎？（還沒付款才能自己取消）'))api.cancelMine(b.dataset.id).then(()=>{toast('訂單已取消');renderMember()},x=>toast(String(x)))}
   else if(a==='oedit')openOrderEd(b.dataset.id);
   else if(a==='onew')openOrderEd(null,b.dataset.uid||'');
   else if(a==='medit')openMemberEd(b.dataset.uid);
@@ -1266,6 +1286,7 @@ document.addEventListener('click',e=>{
   else if(a==='cpnew'){CPE=null;renderAdminCoupons()}
   else if(a==='cptog'){const c=CPL.find(x=>x.code===b.dataset.code);if(c)api.saveCoupon({...c,active:!c.active}).then(()=>{toast(c.active?'已停用':'已啟用');renderAdminCoupons()},x=>toast(String(x)))}
   else if(a==='cpdel'){if(confirm(`確定刪除優惠券 ${b.dataset.code}？`))api.delCoupon(b.dataset.code).then(()=>{toast('已刪除');renderAdminCoupons()},x=>toast(String(x)))}
+  else if(a==='prev0')setPrev('');
   else if(a==='vsend'){api.sendVerify().then(()=>toast(LIVE?'驗證信已重新寄出，也請看一下垃圾郵件匣':'Demo：已模擬寄出驗證信'),x=>toast(String(x)))}
   else if(a==='vcheck'){api.checkVerified().then(ok=>toast(ok?'驗證完成':'還沒驗證，請先點信箱裡的連結'),x=>toast(String(x)))}
   else if(a==='cpx'){CP=null;renderCart()}
@@ -1301,6 +1322,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset.act==='st'){try{await api.setStatus(t.dataset.id,t.value);toast(`${t.dataset.id} 已改成「${t.value}」`);const oo=OL.find(y=>y.id===t.dataset.id);if(oo)autoVip(oo.uid)}catch(x){toast(String(x))}renderAdmin()}
+  else if(t.id==='prevsel')setPrev(t.value);
   else if(t.id==='asus'){document.querySelectorAll('#alist .arow').forEach(r=>{r.hidden=t.checked&&!r.dataset.sus})}
   else if(t.name==='ship'){ship=t.value;renderCart()}
   else if(t.id==='sort'){F.sort=t.value;renderShop()}
