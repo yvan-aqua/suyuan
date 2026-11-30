@@ -27,6 +27,7 @@ window.SUYUAN_CONFIG = {
   // 可以進「店家後台」的 Google 帳號 Email，要跟 Firebase 規則裡寫的一樣
   admins: ["yvan10.aqua@gmail.com"],
 
+  cloudinary: { cloudName: "us5nbwzt", uploadPreset: "zeg6vtkh" },
 
   // ===== 二、金額規則 =====
 
