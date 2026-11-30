@@ -148,6 +148,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 .opt input{margin-top:5px;width:18px;height:18px;min-height:0;accent-color:var(--btn)}
 .opt small{display:block;color:var(--mute);font-size:13px}
 textarea{width:100%;min-height:60px;resize:vertical}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line);font-size:14px;text-align:center}
 .cpn{display:flex;gap:8px}.cpn input{flex:1;min-width:0;text-transform:uppercase}
 .sumr{display:flex;justify-content:space-between;gap:12px;font-size:15px}
 .sumr.tot{font-size:20px}
@@ -391,6 +392,7 @@ a.art,a.th{text-decoration:none;color:inherit}
 </head>
 <body>
 <div class="demo" id="demo" hidden>Demo：魚單、價格和店家規則都是範例。登入和訂單只存在你這台裝置，正式上線後會改用 Firebase 會員系統。</div>
+<div class="vbar" id="vbar" hidden></div>
 <header class="top">
   <a class="brand" href="#shop" aria-label="溯源水族 Suyuan Aquatics 首頁"><img class="wm inv" src="brand.png" alt="溯源" width="63" height="28"><span class="en" aria-hidden="true">SUYUAN<br>AQUATICS</span></a>
   <nav class="nav" aria-label="主選單"><a href="#fish">魚單</a><a href="#how">訂購流程</a><a href="#info">運送與付款</a><a href="#member">會員中心</a><a href="#admin" id="adminLink">店家後台</a></nav>
@@ -492,6 +494,9 @@ const VIP=num(CFG.vipAmount,3000),FEE=num(CFG.shipFee,250),FREE=num(CFG.freeShip
 const fmtTemp=t=>{t=String(t||'').trim();return /^[\d.\s~～〜\-–—到至,，]+$/.test(t)?t.replace(/\s*[~〜\-–—到至]\s*/g,'～').replace(/[,，]/g,'、')+'°C':t};
 const normPhone=x=>{x=String(x||'').replace(/[\s\-()]/g,'');if(/^\+?8869\d{8}$/.test(x))x='0'+x.replace(/^\+?886/,'');return x};
 const okPhone=x=>/^09\d{8}$/.test(x);
+const fakePhone=x=>{const t=String(x).slice(2);return /^(\d)\1{7}$/.test(t)||/^(\d\d)\1{3}$/.test(t)||['01234567','12345678','23456789','87654321','98765432','76543210'].includes(t)};
+const phoneErr=x=>!okPhone(x)?'請輸入正確的手機號碼，例如 0912345678':fakePhone(x)?'這看起來不是真實的手機號碼，請填你自己的號碼':'';
+const DEV=(()=>{try{let d=localStorage.getItem('suyuan-dev');if(!d){d=((crypto.randomUUID&&crypto.randomUUID())||(String(Math.random()).slice(2)+Date.now())).replace(/-/g,'').slice(0,32);localStorage.setItem('suyuan-dev',d)}return d}catch(e){return ''}})();
 const nn=x=>x==null||x===''?null:Number(x);
 const INAPP=/Line\/|FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent);
 
@@ -648,7 +653,7 @@ const vipItems=items=>items.filter(p=>p.status!=='draft'&&p.v.some(x=>x.vp!=null
 /* ===== Demo 用的假資料庫（存在這台裝置） ===== */
 const DKEY='suyuan-demo-5',T=d=>new Date(d).getTime();
 function seed(){return{uid:null,stock:{},cat:{items:demoCatalog(),rev:1},
-  users:{'g-demo':{uid:'g-demo',name:'王小明',email:'xiaoming@example.com',via:'Google',since:T('2026-10-18T12:00:00+08:00'),phone:'0912345678',addr:'台北市中正區範例路 1 號 3 樓',vip:false,spentAdj:0,note:''},'e-lin':{uid:'e-lin',name:'林先生',email:'lin@example.com',via:'Email',since:T('2026-11-20T12:00:00+08:00'),phone:'0922333444',addr:'新竹市東區範例街 8 號',vip:false,spentAdj:0,note:''}},
+  users:{'g-demo':{uid:'g-demo',name:'王小明',email:'xiaoming@example.com',via:'Google',since:T('2026-10-18T12:00:00+08:00'),phone:'0912480357',addr:'台北市中正區範例路 1 號 3 樓',vip:false,spentAdj:0,note:'',verified:true,dev:'demo-dev-a'},'e-lin':{uid:'e-lin',name:'林先生',email:'lin@example.com',via:'Email',since:T('2026-11-20T12:00:00+08:00'),phone:'0922671934',addr:'新竹市東區範例街 8 號',vip:false,spentAdj:0,note:'',verified:true,dev:'demo-dev-b'}},
   coupons:[{code:'WELCOME100',type:'amt',value:100,min:1000,vipOnly:false,multi:false,active:true,exp:0,note:'新客折 100'},{code:'VIP10',type:'pct',value:10,min:0,vipOnly:true,multi:true,active:true,exp:0,note:'VIP 九折'}],
   orders:[
     {id:'SY20261128-L7QX',uid:'e-lin',name:'林先生',items:[{id:'G04',n:'菲律賓黑紫枝椏蝦虎',s:'公',p:650,q:1},{id:'G04',n:'菲律賓黑紫枝椏蝦虎',s:'母',p:550,q:1}],ship:'活體宅配',fee:250,note:'希望週六到貨',total:1450,status:'待付款',at:T('2026-11-28T20:14:00+08:00')},
@@ -669,9 +674,11 @@ function mockApi(){
       if(mode==='in'){if(!u)throw '找不到這個帳號，請先註冊';return set(u)}
       if(u)throw '這個 Email 已經註冊過，請直接登入';
       const ph=normPhone(pf.phone);if(Object.values(D.users).some(x=>x.phone===ph))throw PHDUP;
-      u={uid:'e-'+Date.now().toString(36),name:pf.name,email,via:'Email',since:Date.now(),phone:ph,addr:pf.addr,vip:false,spentAdj:0,note:''};D.users[u.uid]=u;set(u);
+      u={uid:'e-'+Date.now().toString(36),name:pf.name,email,via:'Email',since:Date.now(),phone:ph,addr:pf.addr,vip:false,spentAdj:0,note:'',verified:false,dev:DEV};D.users[u.uid]=u;set(u);
     },
-    async profile(pf){const u=D.users[D.uid],ph=normPhone(pf.phone);if(Object.values(D.users).some(x=>x.phone===ph&&x.uid!==u.uid))throw PHDUP;Object.assign(u,{name:pf.name,phone:ph,addr:pf.addr});saveD();set(u)},
+    async profile(pf){const u=D.users[D.uid],ph=normPhone(pf.phone);if(Object.values(D.users).some(x=>x.phone===ph&&x.uid!==u.uid))throw PHDUP;Object.assign(u,{name:pf.name,phone:ph,addr:pf.addr,dev:u.dev||DEV});saveD();set(u)},
+    async sendVerify(){},
+    async checkVerified(){const u=D.users[D.uid];if(u){u.verified=true;saveD();set(u)}return true},
     async updateMe(d){const u=D.users[D.uid];Object.assign(u,d);saveD();set(u)},
     async allUsers(){return Object.values(D.users).map(x=>({...x}))},
     async userDoc(uid){return D.users[uid]?{...D.users[uid]}:null},
@@ -705,13 +712,13 @@ async function fireApi(){
   const B='https://www.gstatic.com/firebasejs/10.14.1/';
   const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
   const app=initializeApp(CFG.firebase),auth=A.getAuth(app),db=F.getFirestore(app);
-  const map=u=>u?{uid:u.uid,name:u.displayName||(u.email||'').split('@')[0]||'會員',email:u.email||'',via:u.providerData.some(x=>x.providerId==='google.com')?'Google':'Email',since:Date.parse(u.metadata.creationTime)||Date.now()}:null;
+  const map=u=>u?{uid:u.uid,name:u.displayName||(u.email||'').split('@')[0]||'會員',email:u.email||'',via:u.providerData.some(x=>x.providerId==='google.com')?'Google':'Email',since:Date.parse(u.metadata.creationTime)||Date.now(),verified:!!u.emailVerified}:null;
   const cbs=[];let last,hold=false;
   const prof=async uid=>{const s=await F.getDoc(F.doc(db,'users',uid));return s.exists()?s.data():null};
   const full=async u=>{let m=map(u);if(m){try{const p=await prof(m.uid);if(p)m={...m,...p}}catch(e){}}return m};
   const emit=async()=>{last=await full(auth.currentUser);cbs.forEach(f=>f(last))};
   A.onAuthStateChanged(auth,async u=>{if(hold)return;last=await full(u);cbs.forEach(f=>f(last))});
-  const saveP=async(u,p)=>{const ph=normPhone(p.phone),m=map(u),b=F.writeBatch(db);b.set(F.doc(db,'phones',ph),{uid:u.uid});b.set(F.doc(db,'users',u.uid),{uid:u.uid,name:p.name,email:m.email,phone:ph,addr:p.addr,via:m.via,since:m.since});try{await b.commit()}catch(e){if(e&&e.code==='permission-denied')throw PHDUP;throw e}};
+  const saveP=async(u,p)=>{const ph=normPhone(p.phone),m=map(u),b=F.writeBatch(db);b.set(F.doc(db,'phones',ph),{uid:u.uid});b.set(F.doc(db,'users',u.uid),{uid:u.uid,name:p.name,email:m.email,phone:ph,addr:p.addr,via:m.via,since:m.since,dev:DEV});try{await b.commit()}catch(e){if(e&&e.code==='permission-denied')throw PHDUP;throw e}};
   const wrap=async fn=>{try{return await fn()}catch(e){throw errMsg(e)}};
   const admins=(CFG.admins||[]).map(x=>String(x).trim().toLowerCase());
   return{
@@ -720,9 +727,11 @@ async function fireApi(){
     email:(mode,email,pw,pf)=>wrap(async()=>{
       if(mode==='in')return A.signInWithEmailAndPassword(auth,email,pw);
       hold=true;
-      try{const c=await A.createUserWithEmailAndPassword(auth,email,pw);try{await saveP(c.user,pf)}catch(e){try{await A.deleteUser(c.user)}catch(_){}throw e}try{await A.updateProfile(c.user,{displayName:pf.name})}catch(_){}}finally{hold=false}
+      try{const c=await A.createUserWithEmailAndPassword(auth,email,pw);try{await saveP(c.user,pf)}catch(e){try{await A.deleteUser(c.user)}catch(_){}throw e}try{await A.updateProfile(c.user,{displayName:pf.name})}catch(_){}try{await A.sendEmailVerification(c.user)}catch(_){}}finally{hold=false}
       await emit();
     }),
+    sendVerify:()=>wrap(()=>A.sendEmailVerification(auth.currentUser)),
+    checkVerified:()=>wrap(async()=>{await auth.currentUser.reload();await auth.currentUser.getIdToken(true);await emit();return auth.currentUser.emailVerified}),
     profile:pf=>wrap(async()=>{await saveP(auth.currentUser,pf);try{await A.updateProfile(auth.currentUser,{displayName:pf.name})}catch(_){}await emit()}),
     updateMe:d=>wrap(async()=>{await F.updateDoc(F.doc(db,'users',auth.currentUser.uid),d);await emit()}),
     allUsers:()=>wrap(async()=>(await F.getDocs(F.collection(db,'users'))).docs.map(d=>d.data())),
@@ -760,7 +769,7 @@ const isAdmin=()=>!!api&&api.isAdmin(user);
 const CCK='suyuan-cat-2';
 let PUBI=[],MP=null;
 const exempt=()=>LIVE&&isAdmin();
-const canPrice=()=>!!user&&(!!user.phone||exempt());
+const canPrice=()=>!!user&&(exempt()||(!!user.phone&&!!user.verified));
 function applyCatalog(items){PUBI=items;P=items.map(normP).filter(p=>p.status!=='draft');if(MP)P.forEach(p=>p.v.forEach(v=>{const m=MP[p.id+'|'+v.s];if(m){v.p=m.p;v.sp=m.sp}}));PM=Object.fromEntries(P.map(p=>[p.id,p]));CATS=['全部',...new Set(P.map(p=>p.c))]}
 const selv=p=>{const s=sel[p.id];if(s!==undefined&&s<p.v.length)return s;const j=p.v.findIndex(x=>getQ(p,x)>0);return j<0?0:j};
 const inStock=p=>p.v.some(v=>getQ(p,v)>0);
@@ -860,7 +869,7 @@ function openLogin(msg){
     let pf=null;
     if(mode==='up'){const nm=$('#ln').value.trim(),ph=normPhone($('#lph').value),ad=$('#lad').value.trim();
       if(!nm){er.textContent='請填姓名';return}
-      if(!okPhone(ph)){er.textContent='請輸入正確的手機號碼，例如 0912345678';return}
+      if(phoneErr(ph)){er.textContent=phoneErr(ph);return}
       if(ad.length<6){er.textContent='請填寫完整的收件地址';return}
       pf={name:nm,phone:ph,addr:ad}}
     justLogged=true;er.textContent='';$('#ls').disabled=true;try{await api.email(mode,em,$('#lp').value,pf)}catch(x){justLogged=false;er.textContent=x}if($('#ls'))$('#ls').disabled=false};
@@ -871,7 +880,7 @@ function openProfile(){
   openModal(`<h3>完成會員資料</h3><p class="mute">寄送活體需要收件資料。一支手機號碼只能有一個帳號，註冊後號碼不能自己更改（要換請聯絡店家）。</p><form class="f" id="pf" novalidate><label>姓名（收件人）<input id="pn" value="${esc(u.name||'')}" autocomplete="name"></label><label>手機號碼<input id="pp" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912345678"></label><label>收件地址<input id="pa" autocomplete="street-address" placeholder="縣市、區、路街、門牌、樓層"></label><p class="err" id="er" role="alert"></p><button class="btn wide" id="ps">儲存</button></form><p class="mute small" style="margin-top:12px">需要完成資料才能查看價格和下單。<button type="button" class="rm" id="pout">先登出</button></p>`);
   document.querySelector('#modal .mbox>.x').hidden=true;LOCKM=true;$('#pout').onclick=()=>{LOCKM=false;closeModal();api.out()};
   $('#pf').onsubmit=async e=>{e.preventDefault();const er=$('#er'),nm=$('#pn').value.trim(),ph=normPhone($('#pp').value),ad=$('#pa').value.trim();
-    if(!nm){er.textContent='請填姓名';return}if(!okPhone(ph)){er.textContent='請輸入正確的手機號碼，例如 0912345678';return}if(ad.length<6){er.textContent='請填寫完整的收件地址';return}
+    if(!nm){er.textContent='請填姓名';return}if(phoneErr(ph)){er.textContent=phoneErr(ph);return}if(ad.length<6){er.textContent='請填寫完整的收件地址';return}
     $('#ps').disabled=true;er.textContent='';
     try{await api.profile({name:nm,phone:ph,addr:ad});LOCKM=false;closeModal();toast('會員資料已儲存');if(go)place()}catch(x){er.textContent=String(x);$('#ps').disabled=false}};
 }
@@ -892,6 +901,7 @@ function setUser(u){
   const k=u&&u.vip?u.uid:'';
   if(k!==vipKey){vipKey=k;if(k)loadVip();else if(Object.keys(VPR).length){VPR={};renderShop();if(view()==='item')renderItem()}}
   loadMember();
+  { const vb=$('#vbar'); if(u&&u.phone&&!u.verified&&!exempt()){vb.hidden=false;vb.innerHTML=`請到信箱 <b>${esc(u.email)}</b> 點驗證連結，驗證後才看得到價格。<button type="button" class="rm" data-act="vsend">重新寄送</button><button type="button" class="btn sm" data-act="vcheck">我已驗證</button>`}else vb.hidden=true }
   renderCart();
   if(u&&!u.phone&&!exempt()){
     if(askedProf!==u.uid){askedProf=u.uid;justLogged=false;openProfile()}
@@ -912,7 +922,7 @@ async function applyCoupon(){
     CP=c;renderCart();toast(`已套用優惠券 ${code}`);
   }catch(e){toast(String(e))}
 }
-function checkout(){if(!lines().length||busy)return;if(!user){pending=true;openLogin('送出訂單前請先登入，訂單會存在你的會員帳號裡。');return}if(!user.phone&&!exempt()){pending=true;openProfile();return}place()}
+function checkout(){if(!lines().length||busy)return;if(!user){pending=true;openLogin('送出訂單前請先登入，訂單會存在你的會員帳號裡。');return}if(!user.phone&&!exempt()){pending=true;openProfile();return}if(!user.verified&&!exempt()){toast('請先到信箱點驗證連結');return}place()}
 async function place(){
   const L=lines();if(!L.length||busy||!user)return;
   const bad=L.find(x=>x.q>x.max);if(bad){toast(`${bad.p.n} ${bad.s} 庫存只剩 ${bad.max}`);return}
@@ -1009,7 +1019,13 @@ async function renderAdminMembers(){
   let up=0;for(const u of U){if(!u.vip&&!u.vipLock&&tot(u)>=VIP){try{await api.saveUser(u.uid,{vip:true},u.phone);u.vip=true;up++}catch(e){}}}
   if(up)toast(`${up} 位會員累積達標，已自動升級 VIP`);
   U.sort((a,b)=>tot(b)-tot(a));
-  el.innerHTML=`${head}<div class="abar"><input type="search" id="aq" placeholder="搜尋姓名、手機、Email" aria-label="搜尋會員"></div><p class="mute small" style="margin-bottom:12px">共 ${U.length} 位會員，VIP ${U.filter(u=>u.vip).length} 位。累積消費 = 已付款／已出貨／已完成的訂單 + 你補登的過去消費；達 NT$${fmt(VIP)} 會自動升 VIP。</p><div id="alist">${U.length?U.map(u=>`<div class="arow mr" data-name="${esc(((u.name||'')+' '+(u.phone||'')+' '+(u.email||'')).toLowerCase())}"><div class="am"><b>${esc(u.name||'')} ${u.vip?'<span class="stt s2">VIP</span>':''}</b><span class="mute small">${esc(u.phone||'（尚未填手機）')}　${esc(u.email||'')}</span><span class="small">累積 NT$${fmt(tot(u))}${u.note?`　${esc(u.note)}`:''}</span></div><div class="ab"><button class="btn ghost sm" data-act="medit" data-uid="${esc(u.uid)}">編輯資料</button><button class="btn ghost sm" data-act="onew" data-uid="${esc(u.uid)}">補登訂單</button></div></div>`).join(''):'<p class="empty">還沒有會員。</p>'}</div>`;
+  const nz=t=>String(t||'').toLowerCase().replace(/[\s,，.。\-－]/g,'').replace(/臺/g,'台');
+  const kd=u=>u.dev||'',ka=u=>nz(u.addr).length>=6?nz(u.addr):'',kn=u=>nz(u.name).length>=2?nz(u.name):'';
+  const gp=k=>{const m=new Map();U.forEach(u=>{const x=k(u);if(x){if(!m.has(x))m.set(x,[]);m.get(x).push(u)}});return m};
+  const GD=gp(kd),GA=gp(ka),GN=gp(kn);
+  const flags=u=>{const f=[],add=(m,k,l)=>{const x=k(u),g=x&&m.get(x);if(g&&g.length>1)f.push(`${l}：${g.filter(y=>y!==u).map(y=>esc(y.name||y.email)).join('、')}`)};add(GD,kd,'同一裝置');add(GA,ka,'同地址');add(GN,kn,'同姓名');return f};
+  const FL=new Map(U.map(u=>[u.uid,flags(u)])),nsus=[...FL.values()].filter(f=>f.length).length;
+  el.innerHTML=`${head}<div class="abar"><input type="search" id="aq" placeholder="搜尋姓名、手機、Email" aria-label="搜尋會員"><label class="opt" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="asus"> 只看疑似重複（${nsus}）</label></div><p class="mute small" style="margin-bottom:12px">共 ${U.length} 位會員，VIP ${U.filter(u=>u.vip).length} 位。「疑似重複」是同裝置、同地址或同姓名的帳號，家人同住也會被標出來，請自己判斷。累積消費 = 已付款／已出貨／已完成的訂單 + 你補登的過去消費；達 NT$${fmt(VIP)} 會自動升 VIP。</p><div id="alist">${U.length?U.map(u=>`<div class="arow mr" data-sus="${FL.get(u.uid).length?1:''}" data-name="${esc(((u.name||'')+' '+(u.phone||'')+' '+(u.email||'')).toLowerCase())}"><div class="am"><b>${esc(u.name||'')} ${u.vip?'<span class="stt s2">VIP</span>':''}${FL.get(u.uid).length?' <span class="stt s3">疑似重複</span>':''}</b><span class="mute small">${esc(u.phone||'（尚未填手機）')}　${esc(u.email||'')}</span><span class="small">累積 NT$${fmt(tot(u))}${u.note?`　${esc(u.note)}`:''}</span>${FL.get(u.uid).length?`<span class="small">${FL.get(u.uid).join('；')}</span>`:''}</div><div class="ab"><button class="btn ghost sm" data-act="medit" data-uid="${esc(u.uid)}">編輯資料</button><button class="btn ghost sm" data-act="onew" data-uid="${esc(u.uid)}">補登訂單</button></div></div>`).join(''):'<p class="empty">還沒有會員。</p>'}</div>`;
 }
 async function openMemberEd(uid){
   const u=UL.find(x=>x.uid===uid);if(!u)return;
@@ -1250,6 +1266,8 @@ document.addEventListener('click',e=>{
   else if(a==='cpnew'){CPE=null;renderAdminCoupons()}
   else if(a==='cptog'){const c=CPL.find(x=>x.code===b.dataset.code);if(c)api.saveCoupon({...c,active:!c.active}).then(()=>{toast(c.active?'已停用':'已啟用');renderAdminCoupons()},x=>toast(String(x)))}
   else if(a==='cpdel'){if(confirm(`確定刪除優惠券 ${b.dataset.code}？`))api.delCoupon(b.dataset.code).then(()=>{toast('已刪除');renderAdminCoupons()},x=>toast(String(x)))}
+  else if(a==='vsend'){api.sendVerify().then(()=>toast(LIVE?'驗證信已重新寄出，也請看一下垃圾郵件匣':'Demo：已模擬寄出驗證信'),x=>toast(String(x)))}
+  else if(a==='vcheck'){api.checkVerified().then(ok=>toast(ok?'驗證完成':'還沒驗證，請先點信箱裡的連結'),x=>toast(String(x)))}
   else if(a==='cpx'){CP=null;renderCart()}
   else if(a==='cpa'){applyCoupon()}
   else if(a==='login')openLogin();
@@ -1283,6 +1301,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset.act==='st'){try{await api.setStatus(t.dataset.id,t.value);toast(`${t.dataset.id} 已改成「${t.value}」`);const oo=OL.find(y=>y.id===t.dataset.id);if(oo)autoVip(oo.uid)}catch(x){toast(String(x))}renderAdmin()}
+  else if(t.id==='asus'){document.querySelectorAll('#alist .arow').forEach(r=>{r.hidden=t.checked&&!r.dataset.sus})}
   else if(t.name==='ship'){ship=t.value;renderCart()}
   else if(t.id==='sort'){F.sort=t.value;renderShop()}
   else if(t.id==='instock'){F.inst=t.checked;renderShop()}
