@@ -24,6 +24,8 @@ window.SUYUAN_CONFIG = {
   // LINE 官方帳號 ID（@ 開頭）
   lineId: "",
 
+  messenger: "https://www.facebook.com/share/18iy4uJ8Ai/?mibextid=wwXIfr",
+
   // 可以進「店家後台」的 Google 帳號 Email，要跟 Firebase 規則裡寫的一樣
   admins: ["yvan10.aqua@gmail.com"],
 
